@@ -1,5 +1,9 @@
+import Erdos725Proof.DegSeq
+import Erdos725Proof.DegSeqRecursion
+import Erdos725Proof.DegSeqSwitching
 import Erdos725Proof.Half
 import Erdos725Proof.Identities
+import Erdos725Proof.RatioComparison
 
 /-!
 # Towards Erdős Problem 725
