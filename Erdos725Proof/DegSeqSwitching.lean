@@ -1,4 +1,5 @@
 import Erdos725Proof.DegSeqRecursion
+import Erdos725Proof.TwoRowSwitch
 
 /-!
 # The edge probability bound from one switching
@@ -32,11 +33,6 @@ theorem symDeg_erase {G : Graph n} {a v : Fin n} (h : (a, v) ∈ G) :
     symDeg (G.erase (a, v)) + Pi.single v 1 = symDeg G := by
   classical
   rw [← symDeg_insert (notMem_erase _ _), insert_erase h]
-
-theorem mem_switch {G : Graph n} {a b x y : Fin n} {p : Fin n × Fin n} :
-    p ∈ switch G a b x y ↔ (p ∈ G ∧ p ≠ (a, x) ∧ p ≠ (b, y)) ∨ p = (a, y) ∨ p = (b, x) := by
-  classical
-  simp only [switch, mem_union, mem_sdiff, mem_insert, mem_singleton, not_or]
 
 open scoped Classical in
 theorem switch_eq_insert (G : Graph n) (a b x y : Fin n) :
