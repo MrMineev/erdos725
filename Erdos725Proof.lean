@@ -1,6 +1,7 @@
 import Erdos725Proof.AssemblyMain
 import Erdos725Proof.Half
 import Erdos725Proof.Identities
+import Erdos725Proof.SwitchPaths
 
 /-!
 # Towards Erdős Problem 725
