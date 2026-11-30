@@ -10,6 +10,11 @@ name = "formal_conjectures"
 git = "https://github.com/google-deepmind/formal-conjectures"
 rev = "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8"
 
+[[require]]
+name = "majorityDynamics"
+git = "https://github.com/gopalkgoel/sparse-majority-dynamics-lean"
+rev = "4d607ff1d4ab468476bd7caa40d3c89199dde102"
+
 [[lean_lib]]
 name = "LatinAsymptotics"
 

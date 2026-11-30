@@ -3,8 +3,11 @@
 Lean 4 formalisation of an asymptotic formula for the number `L(k,n)` of `k × n` Latin rectangles
 (Erdős Problem 725).
 
-**Status: the problem is not formally solved here yet.** The target statement is written down; its
-proof is in progress.
+**Status: the target statement is proved.** `Erdos725Proof.erdos725_statement :
+Erdos725Target.Statement` (`Erdos725Proof/Remaining.lean`) has no hypotheses, and `#print axioms`
+reports `propext`, `Classical.choice`, `Quot.sound` only. The proof was produced by AI and is
+checked by Lean. Whether the `answer` below is an acceptable answer to the problem is a human
+judgement that Lean does not make.
 
 ## Target
 
@@ -21,10 +24,25 @@ which is that statement for this `answer`, with the same `Erdos725.L`:
 - for `k < n`: `(n!)^k (n!/(n-k)!)^(2n) ((n-k)n)!/(n²)! · exp(-k/2 + k/(3n))`;
 - for `k = n`: the same expression at `k = n - 1` (since `L(n,n) = L(n-1,n)`).
 
-The goal is a proof of `Erdos725Target.Statement` with no `sorry`, no hypothesis, and only the axioms
-`propext`, `Classical.choice`, `Quot.sound`.
+To check: `lake --wfail build`, then `#print axioms Erdos725Proof.erdos725_statement`.
 
-## What is proved in Lean now
+## Structure of the proof
+
+`Erdos725Proof/Remaining.lean` assembles the target from four inputs, each a theorem:
+
+- `sharp_flatness` (Sections 2–5 of the paper): switch ratios and flatness;
+- `ThmC.theoremC_of`, `Spectral.thmCApriori`, `Spectral.thmCFour` (Sections 6–9): Theorem C;
+- `regCountSparse`: the number of `d`-regular bipartite graphs for small `d`;
+- `regCountDense` (`Erdos725Proof/RegDenseInput.lean`): the same for larger `d`. This is the
+  regular case of Theorem 1.1 of Liebenau and Wormald. It is not proved in this repository: it is
+  `LW.Bip.theorem_1_1` from the Lean development of G. Goel and A. Sah, *Majority dynamics on
+  sparse random graphs* (arXiv:2609.14957),
+  <https://github.com/gopalkgoel/sparse-majority-dynamics-lean>, used as a pinned dependency.
+
+The analytic inputs (van der Waerden/Egorychev–Falikman, Brègman, Talagrand, an operator-norm
+bound) are proved in `Erdos725Proof/`.
+
+## Earlier results
 
 `MainResults.lean` (no `sorry`). In particular `MainResults.latinRectangle_closedForm`: for `k < n`,
 `n ≥ 3`, `ln L(k,n)` equals the logarithm of the closed form up to
@@ -41,7 +59,9 @@ duality identities of the paper (Section 2).
 
 `paper/erdos725.pdf` is a written proof of the target for all `k`. It was produced by AI, has not been
 verified by a human expert, and lists on its first page the points it is conditional on. The
-formalisation follows it.
+formalisation follows it and found three inaccuracies in Section 9 (ordered against unordered
+pairs, `β = 2λ − 4` is not exact, a second-order remainder `O(n/d³)`); the Lean proof handles
+them, the paper is not corrected yet.
 
 ## Build
 
