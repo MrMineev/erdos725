@@ -64,7 +64,8 @@ import Erdos725Proof.SpectralFourP
 import Erdos725Proof.SpectralFour
 
 /-!
-# Towards Erdős Problem 725
+# Erdős Problem 725
 
-Proved cases of `Erdos725Target.Statement` and the exact identities of the paper.
+The proof of `Erdos725Target.Statement`. The final theorem is `Erdos725Proof.erdos725_statement`
+in `Erdos725Proof/Remaining.lean`.
 -/
