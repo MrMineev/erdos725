@@ -95,9 +95,9 @@ asks: \emph{give an asymptotic formula for the number of $k\times n$ Latin recta
 
 Erd\H{o}s and Kaplansky~\cite{EK} found the asymptotics of $L(k,n)$ for $k=o((\ln n)^{3/2})$,
 Yamamoto~\cite{Yam} for $k=o(n^{1/3})$, Stein~\cite{Stein} for $k=o(n^{1/2})$, and Godsil and
-McKay~\cite{GM} for $k=o(n^{6/7})$. For rectangles with a number of rows proportional to $n$
-we first prove Theorem~\ref{thm:lin} below, which gives the asymptotics when $n-k\ge cn$. For
-$n-k=o(n/\ln n)$, and in particular for Latin squares, we know only of bounds on $\ln L(k,n)$.
+McKay~\cite{GM} for $k=o(n^{6/7})$. All these results concern rectangles with few rows. At the other end, for Latin squares and
+for rectangles with $n-k=o(n/\ln n)$ missing rows, we know only of bounds on $\ln L(k,n)$.
+This paper gives the asymptotics for every $k$.
 
 For $0\le k\le n$ put
 \[\Phi_0(k,n)=(n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}\frac{((n-k)n)!}{(n^2)!},\qquad
@@ -159,6 +159,31 @@ three ingredients and the asymptotic formula of Liebenau and Wormald for $N_d$ g
 Corollary~\ref{cor:squares}; the same identity read with $j\le n^{0.55}$ in place of $d$ gives
 $L(n-j,n)$ from $L(n,n)$, $N_j$ and $L(j,n)$.
 
+The three ranges of $k$ and the results that cover them are as follows.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range of $k$ & Result & Method\\
+\midrule
+$0\le k\le\lceil n/2\rceil$ & Theorem~\ref{thm:lin} & switching identities (Appendix~\ref{app:lin})\\
+$\lceil n/2\rceil\le k\le n-n^{0.55}$ & Theorem~\ref{thm:C} & switching identities and a spectral gap\\
+$n-n^{0.55}\le k\le n$ & Theorem~\ref{thm:near} & duality and flatness of $f(B^c)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{How to read this paper}
+The paper has two independent halves, which meet only in Sections~\ref{sec:squares}
+and~\ref{sec:all}. Sections~\ref{sec:tworow}--\ref{sec:sharp} (the switch part) use only
+Section~\ref{sec:ident}. Sections~\ref{sec:setting}--\ref{sec:thmC} (the rectangle part) use
+only Lemma~\ref{lem:rect}, the inputs of Section~\ref{sec:inputs} and, as a starting point,
+Theorem~\ref{thm:lin}; Appendix~\ref{app:lin}, which proves that theorem, uses only
+Section~\ref{sec:setting}. A reader who wants the shape of the argument first can
+read Section~\ref{sec:ident} and then Sections~\ref{sec:squares} and~\ref{sec:all}, which are
+short and take Corollary~\ref{cor:flat}, Theorem~\ref{thm:C} and Theorem~\ref{thm:lin} as given.
+Section~\ref{sec:formal} describes the
+Lean proof and can be read independently of the rest.
+
 \subsection{Results used without proof}\label{sec:inputs}
 The following published theorems are used. $\per$ denotes the permanent. None of them is an
 assumption of the formal proof: Section~\ref{sec:formal} says how each is obtained in Lean.
@@ -191,29 +216,39 @@ Let $\tfrac12<\varphi<\tfrac35$. Let $d=d(n)$ satisfy $d/n<\mu_0$ for a sufficie
 absolute constant $\mu_0$, and $d/\log^Kn\to\infty$ for every fixed $K$. Then
 \[N_d=\binom nd^{2n}\binom{n^2}{nd}^{-1}\exp\Big(-\frac12+O\Big(\frac{\log^2n}{\sqrt n}+d^{\,5\varphi-3}\Big)\Big).\]
 \end{inputthm}
-\noindent The general theorem of~\cite{LW} quoted next was formalised in Lean by Goel and
-Sah~\cite{GS}; the formal proof of our main theorem uses their formalisation.
-In~\cite{LW} the theorem is stated for bipartite graphs with parts of sizes $\ell$
-and $n$, $M$ edges and degree sequences $(\mathbf s,\mathbf t)$ with $|s_a-\bar s|\le\bar s^{\varphi}$,
-$|t_v-\bar t|\le\bar t^{\varphi}$, under the hypotheses $M/(n\ell)<\mu_0$,
-$(\ell+n)^{5-5\varphi}=o(\ell nM^{3-5\varphi})$ and $\ell\log^Kn+n\log^K\ell=o(M)$ for all fixed
-$K$; the number of graphs is
-$\binom{\ell n}{M}^{-1}\prod_a\binom n{s_a}\prod_v\binom\ell{t_v}
-\exp\big(-\frac12(1-\frac{\sigma^2(\mathbf s)}{\mu(1-\mu)n})(1-\frac{\sigma^2(\mathbf t)}{\mu(1-\mu)\ell})+O(\xi)\big)$
-with $\mu=M/(n\ell)$ and $\xi=\log^2\ell/\sqrt\ell+\log^2n/\sqrt n+(\min\{\bar s,\bar t\})^{5\varphi-5}M^2/(\ell n)$.
-For $\ell=n$, $M=nd$ and all degrees equal to $d$ the variances vanish, the second hypothesis
-reads $1=o(d^{3-5\varphi})$, and $\xi=2\log^2n/\sqrt n+d^{5\varphi-3}$.
+\begin{remark}\label{rem:lw}
+Input~\ref{in:lw} is a special case of the theorem of~\cite{LW}, which counts bipartite graphs
+with parts of sizes $\ell$ and $n$, with $M$ edges and with given degree sequences
+$\mathbf s=(s_a)$ and $\mathbf t=(t_v)$. Write $\bar s,\bar t$ for the average degrees,
+$\sigma^2$ for the variance of a degree sequence and $\mu=M/(n\ell)$. Assume
+$|s_a-\bar s|\le\bar s^{\varphi}$, $|t_v-\bar t|\le\bar t^{\varphi}$, $\mu<\mu_0$,
+\[(\ell+n)^{5-5\varphi}=o\big(\ell nM^{3-5\varphi}\big)\qquad\text{and}\qquad
+\ell\log^Kn+n\log^K\ell=o(M)\ \text{ for every fixed }K.\]
+Then the number of such graphs is
+\[\binom{\ell n}{M}^{-1}\prod_a\binom n{s_a}\prod_v\binom\ell{t_v}\,
+\exp\Big(-\frac12\Big(1-\frac{\sigma^2(\mathbf s)}{\mu(1-\mu)n}\Big)
+\Big(1-\frac{\sigma^2(\mathbf t)}{\mu(1-\mu)\ell}\Big)+O(\xi)\Big),\]
+\[\xi=\frac{\log^2\ell}{\sqrt\ell}+\frac{\log^2n}{\sqrt n}+
+\big(\min\{\bar s,\bar t\}\big)^{5\varphi-5}\frac{M^2}{\ell n}.\]
+For $\ell=n$, $M=nd$ and all degrees equal to $d$, the variances vanish, the first displayed
+hypothesis reads $1=o(d^{3-5\varphi})$, and $\xi=2\log^2n/\sqrt n+d^{5\varphi-3}$; this is
+Input~\ref{in:lw}. The general theorem was formalised in Lean by Goel and Sah~\cite{GS}, and
+the formal proof of our main theorem uses their formalisation.
+\end{remark}
 \begin{inputthm}[Liebenau--Wormald~\cite{LW}, Theorem~1.3, regular case]\label{in:lwsparse}
 Let $0<\epsilon<\tfrac12$ and let $j=j(n)\ge1$ satisfy $j^4=o(n^{1-\epsilon})$. Then
 \[N_j=\binom nj^{2n}\binom{n^2}{nj}^{-1}e^{-1/2}\big(1+O(j^4n^{\epsilon-1}+n^{\epsilon-1/2})\big).\]
 \end{inputthm}
-\noindent In~\cite{LW} the hypotheses are $n/\log^4n+\ell/\log^4\ell=o(M)$ and
-$\Delta_S^3\Delta_T^3(n\ell)^{\epsilon/2}=o(\min\{\bar sM,\bar tM\})$, and the error term is
-$O\big(\Delta_S^3\Delta_T^3(n\ell)^{\epsilon/2}M^{-1}(1/\bar s+1/\bar t)+n^{\epsilon-1/2}+\ell^{\epsilon-1/2}\big)$,
-where $\Delta_S,\Delta_T$ are the maximum degrees; for $\ell=n$, $M=nj$ and all degrees $j$
-these read $j^6n^{\epsilon}=o(nj^2)$ and $O(j^4n^{\epsilon-1}+n^{\epsilon-1/2})$. As noted
-in~\cite{LW}, in the bipartite case this range is also covered by Greenhill, McKay and
-Wang~\cite{GMW}.
+\begin{remark}
+In~\cite{LW} this is again a theorem on general degree sequences. With $\Delta_S,\Delta_T$
+the maximum degrees, its hypotheses are $n/\log^4n+\ell/\log^4\ell=o(M)$ and
+$\Delta_S^3\Delta_T^3(n\ell)^{\epsilon/2}=o(\min\{\bar sM,\bar tM\})$, and its error term is
+\[O\Big(\Delta_S^3\Delta_T^3(n\ell)^{\epsilon/2}M^{-1}\Big(\frac1{\bar s}+\frac1{\bar t}\Big)
++n^{\epsilon-1/2}+\ell^{\epsilon-1/2}\Big).\]
+For $\ell=n$, $M=nj$ and all degrees equal to $j$ these become $j^6n^{\epsilon}=o(nj^2)$ and
+$O(j^4n^{\epsilon-1}+n^{\epsilon-1/2})$. As noted in~\cite{LW}, in the bipartite case this
+range is also covered by Greenhill, McKay and Wang~\cite{GMW}.
+\end{remark}
 
 \subsection{Rectangles with a linear number of missing rows}
 The rectangle part starts from the following theorem, which settles the problem when $n-k$ is
@@ -306,6 +341,14 @@ hypothesis of (a) valid. The number of switches is $\sum_i(k_i-1)\le|B\triangle 
 \end{proof}
 
 \section{Two rows of a decomposition and a first bound}\label{sec:tworow}
+
+This section sets up the method of the switch part and proves a first, crude bound on the
+switch ratios $\Lambda_h$. We look at the first two rows $(M_1,M_2)$ of a random decomposition
+of $G$ and express $f(G')/f(G)$ through three masses $u,v,w$ (Lemma~\ref{lem:three}). An
+exchange of two entries of $M_2$ maps the configurations counted by $u$ to those counted by
+$v$, and changes the weight by one switch ratio at degree $h-2$. This gives a recursion from
+degree $h-2$ to degree $h$, and Theorem~\ref{thm:first}:
+$\Lambda_h\le1+2(n-h)+3\sqrt n$.
 
 Throughout Sections~\ref{sec:tworow}--\ref{sec:sharp}, $G$ is an $h$-regular bipartite graph on
 $n+n$ with $h\ge2$, $\hb=n-h\ge1$, $\tilde B=G^c$ is its ($\hb$-regular) complement, and
@@ -444,6 +487,13 @@ $A-2\hb\ge3\sqrt n$, so the left side is at least $9n$.
 
 \section{The second exchange and bounded switch ratios}\label{sec:bounded}
 
+The bound of Section~\ref{sec:tworow} grows with $n-h$. Here we improve it to
+$\Lambda_h\le3$ for $n-h\le n^{3/5}/4$ (Theorem~\ref{thm:three}). The new ingredient is a
+second exchange, $\mathrm{swap}_1$, acting on the configurations counted by $w$; it gives a
+lower bound for the mass of the configurations that can be exchanged (Lemma~\ref{lem:odds}),
+and from it a recursion for $\Lambda_h$ that does not lose a factor at each step
+(Theorem~\ref{thm:rec}).
+
 On $\cB$ put $z=M_1(b)$, $c_x=M_2^{-1}(x)$ and $q=M_2^{-1}(z)$. Then $c_x\notin\{a,b\}$ (as
 $M_1(a)=x$ and $M_2(b)=y$), $q\ne b$ (as $z\ne y$), $q\ne c_x$ (as $z\ne x$), while $q=a$ is
 possible; and $\zeta(a)=c_x$, $\zeta(b)=q$. Let $\mathrm{swap}_1$ exchange the entries of $M_2$ in
@@ -568,6 +618,13 @@ $h\ge h_0+2n^{2/5}$, and $n^{3/5}/3-2n^{2/5}-1\ge n^{3/5}/4$.
 \end{proof}
 
 \section{Sharp switch ratios}\label{sec:sharp}
+
+With $\Lambda_h\le3$ available, we now prove that every switch ratio is $1+o(1/(nd))$
+(Theorem~\ref{thm:sharp}). A family of exchanges $\mathrm{swap}_k$ pairs almost all of the
+mass of $u$ with the mass of $v$; what is not paired requires several prescribed cells in
+the first two rows, and the pattern bound (Lemma~\ref{lem:pattern}) shows that this is rare.
+The consequence used later is Corollary~\ref{cor:flat}: $f(B^c)$ is constant on $\cG_d$ up to
+a factor $1+o(1)$.
 
 \begin{lemma}[pattern bound]\label{lem:pattern}
 Let $\cP$ be a set of $m_0\le20$ cells, each prescribed to lie in $M_1$ or in $M_2$, and
@@ -1033,6 +1090,14 @@ signs.
 
 \section{Matchings at fixed support}\label{sec:fixed}
 
+In Section~\ref{sec:setting} the support $B_R$ of the rectangle is random. In this section it
+is fixed: we study the perfect matchings (and the matchings with $K$ edges) of one regular
+bipartite graph whose second singular value is small. The result is
+Lemma~\ref{lem:M}: in such a graph, the probability that given vertices are uncovered by a
+random $K$-matching is, within a factor $4/3$, what it would be in the complete bipartite
+graph. The tool is a switching argument for permutations weighted by a doubly stochastic
+matrix (Lemma~\ref{lem:W}).
+
 \begin{lemma}[switching for weighted permutations]\label{lem:W}
 Let $S$ be an $N\times N$ doubly stochastic matrix and $w(\pi)=\prod_iS[i,\pi(i)]$ for
 permutations $\pi$; for $w(\pi)>0$ let $Q_\pi[a,b]=S[a,\pi(b)]$, a doubly stochastic matrix. Fix
@@ -1197,6 +1262,14 @@ $n^{-(a+b)}(1\pm40(\varepsilon+1/n))\subset n^{-(a+b)}[0.89,1.11]$.
 \end{proof}
 
 \section{The spectral gap of the leftover graph and exchangeability over all vertices}\label{sec:spectral}
+
+This section supplies the hypothesis of Section~\ref{sec:fixed} and draws its consequences.
+First, the support of a uniformly random Latin rectangle has a small second singular value,
+with overwhelming probability (Lemma~\ref{lem:S}). Then Lemma~\ref{lem:T} transfers events
+from the measures $\PP_K$ to sums over rectangles, and Lemma~\ref{lem:Xp} extends the
+exchangeability of Lemma~\ref{lem:X} from free vertices to all vertices, at the cost of a
+constant factor. Corollary~\ref{cor:four} bounds the four error terms that
+Section~\ref{sec:thmC} needs.
 
 \begin{lemma}[spectral gap]\label{lem:S}
 There is an absolute constant $n_2$ such that for $n\ge n_2$ and every $m$, a uniformly random
@@ -1413,6 +1486,10 @@ Finally $\Phi(k,n)/\Phi(k_1,n)=\prod_{k_1\le m<k}F(n,m)e^{-1/2+1/(3n)}$.
 
 \section{Latin squares}\label{sec:squares}
 
+We combine the three ingredients, flatness (Corollary~\ref{cor:flat}), the rectangle formulas
+(Theorems~\ref{thm:C} and~\ref{thm:lin}) and the count of regular graphs
+(Input~\ref{in:lw}), at the single value $d=\lceil n^{0.55}\rceil$.
+
 \begin{theorem}\label{thm:squares}
 $L(n,n)=\big(1+O(n^{-0.05})\big)\,e^{5/6-n/2}\,(n!)^{3n}/(n^2)!$.
 \end{theorem}
@@ -1444,6 +1521,10 @@ Combining (1)--(5) proves the theorem.
 \end{proof}
 
 \section{Near-squares and the proof of the main theorem}\label{sec:all}
+
+The duality identity is now read in the other direction: knowing $L(n,n)$, it gives $L(n-j,n)$
+for every $j\le n^{0.55}$. Together with Theorems~\ref{thm:lin} and~\ref{thm:C} this covers
+all $k$.
 
 \begin{lemma}\label{lem:Nj}
 Uniformly for $1\le j\le n^{0.55}$,
