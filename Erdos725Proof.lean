@@ -4,8 +4,11 @@ import Erdos725Proof.BoundedRec
 import Erdos725Proof.BoundedSwap
 import Erdos725Proof.BoundedThree
 import Erdos725Proof.FixedSupportCor
+import Erdos725Proof.FixedSupportDummy
 import Erdos725Proof.FixedSupportFew
 import Erdos725Proof.FixedSupportNS
+import Erdos725Proof.FixedSupportOrth
+import Erdos725Proof.FixedSupportSpectral
 import Erdos725Proof.FixedSupportW
 import Erdos725Proof.DegSeq
 import Erdos725Proof.DegSeqRecursion
