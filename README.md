@@ -34,6 +34,9 @@ See `docs/earlier-results.md` for the full list.
 `Erdos725Proof/Half.lean`: `Erdos725Proof.statement_of_dense`, the target statement for every `k`
 with `n ≤ Λ (n − k(n))` eventually, `Λ` fixed; `statement_of_le_half` is the case `2 k(n) ≤ n`.
 
+`Erdos725Proof/Identities.lean`: regular bipartite graphs, decomposition counts, and the three
+duality identities of the paper (Section 2).
+
 ## Paper
 
 `paper/erdos725.pdf` is a written proof of the target for all `k`. It was produced by AI, has not been
