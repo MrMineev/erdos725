@@ -6,9 +6,13 @@ import Erdos725Proof.BoundedThree
 import Erdos725Proof.FixedSupportCor
 import Erdos725Proof.FixedSupportDummy
 import Erdos725Proof.FixedSupportFew
+import Erdos725Proof.FixedSupportM
+import Erdos725Proof.FixedSupportMarg
+import Erdos725Proof.FixedSupportRho
 import Erdos725Proof.FixedSupportNS
 import Erdos725Proof.FixedSupportOrth
 import Erdos725Proof.FixedSupportSpectral
+import Erdos725Proof.FixedSupportTransfer
 import Erdos725Proof.FixedSupportW
 import Erdos725Proof.DegSeq
 import Erdos725Proof.DegSeqRecursion

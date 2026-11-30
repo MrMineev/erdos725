@@ -322,4 +322,68 @@ theorem uncovered_large {G : Graph n} {d u a b : ℕ} (hG : IsRegular d G) (hn :
         mul_le_mul (by linarith) h1n h0n (by norm_num)
     _ = 1 / 4 := by norm_num
 
+/-- For all large `n`, `ln³ n ≤ 10⁻⁹ n^{1/10}`. -/
+theorem exists_log_small : ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+    Real.log n ^ 3 ≤ 1 / 1000000000 * (n : ℝ) ^ (1 / 10 : ℝ) := by
+  have h := (isLittleO_log_rpow_rpow_atTop (s := 1 / 10) 3 (by norm_num)).bound
+    (show (0 : ℝ) < 1 / 1000000000 by norm_num)
+  obtain ⟨x₀, hx₀⟩ := eventually_atTop.mp h
+  refine ⟨⌈x₀⌉₊ + 1, fun n hn ↦ ?_⟩
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hx : x₀ ≤ n := (Nat.le_ceil x₀).trans (by exact_mod_cast (by omega : ⌈x₀⌉₊ ≤ n))
+  have h' := hx₀ n hx
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, Real.rpow_ofNat] at h'
+  rw [abs_of_nonneg (pow_nonneg (Real.log_nonneg hn1) 3),
+    abs_of_nonneg (Real.rpow_nonneg (by linarith) _)] at h'
+  exact h'
+
+open scoped Classical in
+/-- **Lemma `lem:M` (monomer–dimer marginals).** There is `n₁` such that for all `n ≥ n₁`, all
+`d ≥ n^{0.55}`, every `d`-regular bipartite graph `G` on `n + n` vertices whose adjacency matrix
+satisfies `‖A - (d/n) J‖ ≤ 4 √n ln n`, every `0 ≤ K ≤ n - 1` and all sets `C` of at most four
+columns and `S` of at most four symbols: the number of `K`-matchings of `G` covering no vertex of
+`C ∪ S` lies between `3/4` and `4/3` times `p⁰ · m_K(G)`, where
+`p⁰ = (u)_a (u)_b / n^{a+b}`, `u = n - K`, `a = |C|`, `b = |S|`.  (The paper's hypothesis
+`max(a, b) ≤ u` is not needed: otherwise both sides vanish.) -/
+theorem monomer_dimer_marginals : ∃ n₁ : ℕ, ∀ n : ℕ, n₁ ≤ n → ∀ (d : ℕ) (G : Graph n),
+    IsRegular d G → (n : ℝ) ^ (11 / 20 : ℝ) ≤ d →
+    OpBound ((adj G)ᵀ - constMat (Fin n) (d / n)) (4 * Real.sqrt n * Real.log n) →
+    ∀ K : ℕ, K ≤ n - 1 → ∀ C S : Finset (Fin n), C.card ≤ 4 → S.card ≤ 4 →
+    3 / 4 * ((((n - K).descFactorial C.card * (n - K).descFactorial S.card : ℕ) : ℝ)
+        * (1 / (n : ℝ)) ^ (C.card + S.card)) * (kMatchings G K).card
+      ≤ (((kMatchings G K).filter fun H ↦
+          (∀ c ∈ C, ¬ CoversCol H c) ∧ ∀ s ∈ S, ¬ CoversSym H s).card : ℝ) ∧
+    (((kMatchings G K).filter fun H ↦
+          (∀ c ∈ C, ¬ CoversCol H c) ∧ ∀ s ∈ S, ¬ CoversSym H s).card : ℝ)
+      ≤ 4 / 3 * ((((n - K).descFactorial C.card * (n - K).descFactorial S.card : ℕ) : ℝ)
+        * (1 / (n : ℝ)) ^ (C.card + S.card)) * (kMatchings G K).card := by
+  obtain ⟨n₀, hn₀⟩ := exists_log_small
+  refine ⟨max n₀ 1000, fun n hn d G hG hd hσ K hK C S hC hS ↦ ?_⟩
+  have hn1 : 1000 ≤ n := (le_max_right _ _).trans hn
+  by_cases hsm : 64 * K ≤ n
+  · exact uncovered_small hG hn1 hsm C S hC hS
+  have hforall : ∀ (T : Finset (Fin n)) (P : Fin n → Prop),
+      (∀ i, P (T.orderEmbOfFin rfl i)) ↔ ∀ c ∈ T, P c := by
+    intro T P
+    constructor
+    · intro h c hc
+      have : c ∈ Set.range (T.orderEmbOfFin rfl) := by
+        rw [range_orderEmbOfFin]; exact hc
+      obtain ⟨i, rfl⟩ := this
+      exact h i
+    · exact fun h i ↦ h _ (orderEmbOfFin_mem T rfl i)
+  have h := uncovered_large (u := n - K) hG (by omega) (hn₀ n ((le_max_left _ _).trans hn)) hd
+    (by omega) (by omega) (by omega) hσ (C.orderEmbOfFin rfl).injective
+    (S.orderEmbOfFin rfl).injective hC hS
+  rw [show n - (n - K) = K by omega] at h
+  have hfil : ((kMatchings G K).filter fun H ↦
+        (∀ i, ¬ CoversCol H (C.orderEmbOfFin rfl i)) ∧ ∀ i, ¬ CoversSym H (S.orderEmbOfFin rfl i))
+      = (kMatchings G K).filter fun H ↦
+        (∀ c ∈ C, ¬ CoversCol H c) ∧ ∀ s ∈ S, ¬ CoversSym H s :=
+    filter_congr fun H _ ↦ and_congr (hforall C fun c ↦ ¬ CoversCol H c)
+      (hforall S fun s ↦ ¬ CoversSym H s)
+  rw [hfil] at h
+  rw [abs_le] at h
+  constructor <;> linarith [h.1, h.2]
+
 end Erdos725Proof.FixedSupport
