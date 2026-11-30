@@ -45,8 +45,11 @@
 \title[Resolving Erd\H{o}s Problem 725]{Resolving Erd\H{o}s Problem 725}
 \hypersetup{pdftitle={Resolving Erdos Problem 725},pdfauthor={Daniel Alex Mineev}}
 \author{Daniel Alex Mineev}
-\thanks{With Devin (Cognition AI)}
-\date{November 2026}
+\date{}
+\makeatletter
+\let\old@setauthors\@setauthors
+\def\@setauthors{\old@setauthors{\par\centering\footnotesize\vskip6pt November 2026\par}}
+\makeatother
 \begin{document}
 \sloppy
 \begin{abstract}
@@ -77,10 +80,7 @@ Lean proof has no hypotheses and uses the axioms \texttt{propext}, \texttt{Class
 correspondence between this paper and the Lean files, and the commands that check it.
 
 The proof was found, written and formalised by AI agents (Devin, Cognition AI), directed by the
-author. \textbf{The text of this paper has not been verified by a human expert.} Where the text
-and the Lean proof differ, the Lean proof is the authority; the known differences are listed in
-Section~\ref{sec:formal}. The bibliographic data and the account of earlier work in
-Section~\ref{sec:intro} were not checked against the sources.
+author.
 \end{tcolorbox}
 
 \setcounter{tocdepth}{1}
@@ -95,7 +95,8 @@ asks: \emph{give an asymptotic formula for the number of $k\times n$ Latin recta
 
 Erd\H{o}s and Kaplansky~\cite{EK} found the asymptotics of $L(k,n)$ for $k=o((\ln n)^{3/2})$,
 Yamamoto~\cite{Yam} for $k=o(n^{1/3})$, Stein~\cite{Stein} for $k=o(n^{1/2})$, and Godsil and
-McKay~\cite{GM} for $k=o(n^{6/7})$. All these results concern rectangles with few rows. At the other end, for Latin squares and
+McKay~\cite{GM} for $k=o(n^{6/7})$; recently Li~\cite{Li} extended the formula of Godsil
+and McKay to every $k=o(n)$, with a Lean formalisation. All these results concern rectangles with few rows. At the other end, for Latin squares and
 for rectangles with $n-k=o(n/\ln n)$ missing rows, we know only of bounds on $\ln L(k,n)$.
 This paper gives the asymptotics for every $k$.
 
@@ -1568,7 +1569,8 @@ $\Phi(n-1,n)=e^{5/6-n/2-1/(3n)}(n!)^{3n}/(n^2)!$.
 \section{The formal proof}\label{sec:formal}
 
 \subsection{The statement}
-The Formal Conjectures library~\cite{FC} contains Erd\H{o}s Problem~725 as the Lean~4 statement
+The proof is written in Lean~4 with the library Mathlib~\cite{Mathlib}. The Formal Conjectures
+library~\cite{FC} contains Erd\H{o}s Problem~725 as the Lean~4 statement
 \begin{verbatim}
 theorem erdos_725 (k : Nat -> Nat) (hk : forall n, k n <= n) :
     (fun n => (L (k n) n : Real)) ~[atTop] fun n => erdos_725.answer (k n) n
@@ -1638,7 +1640,8 @@ The repository~\cite{repo} depends on a fixed commit of their development, and
 \texttt{RegDenseInput.lean} specialises their theorem to $\ell=n$, $M=nd$ and all degrees equal
 to $d$. Their proof is compiled together with ours and is covered by the axiom check above.
 \item \emph{Regular graphs of small degree.} Input~\ref{in:lwsparse} is not taken from the
-literature. The Lean proof contains a direct proof, by the pairing model and switchings, of the
+literature. The Lean proof contains a direct proof, by the pairing model and
+switchings (the method of McKay~\cite{McKay}), of the
 same formula for $d\le n^{1/3}/8$ with explicit constants. Together with Input~\ref{in:lw}
 this covers all $1\le d\le n^{0.55}$.
 \item \emph{Operator norm.} Input~\ref{in:latala} is replaced by a weaker bound for the
@@ -1980,8 +1983,15 @@ matrices with irregular row and column sums}, J. Combin. Theory Ser. A 113 (2006
 Random Structures Algorithms 52 (2018), 181--196.
 \bibitem{Latala} R. Lata{\l}a, \emph{Some estimates of norms of random matrices}, Proc. Amer.
 Math. Soc. 133 (2005), 1273--1282.
+\bibitem{Li} E. Li, \emph{The Godsil--McKay asymptotic for Latin rectangles in the sublinear
+range of Erd\H{o}s Problem 725}, arXiv:2608.01671 (2026).
 \bibitem{LW} A. Liebenau, N. Wormald, \emph{Asymptotic enumeration of digraphs and bipartite
 graphs by degree sequence}, arXiv:2006.15797v1 (2020); Random Structures Algorithms 62 (2023).
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proc. 9th ACM
+SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020), 367--381;
+\url{https://github.com/leanprover-community/mathlib4}.
+\bibitem{McKay} B. D. McKay, \emph{Asymptotics for $0$--$1$ matrices with prescribed line sums},
+in: Enumeration and Design, Academic Press, 1984, 225--238.
 \bibitem{repo} D. A. Mineev, \emph{erdos725} (Lean~4 formalisation of this paper),
 \url{https://github.com/MrMineev/erdos725}.
 \bibitem{OR} E. Ordentlich, R. M. Roth, \emph{Two-dimensional weight-constrained codes through

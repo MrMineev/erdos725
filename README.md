@@ -177,3 +177,24 @@ cites only published literature and this repository. Its Section 12 states the L
 which Lean file checks each section, and lists every point where the text and the Lean proof
 differ. The text was produced by AI and has not been verified by a human expert; where it differs
 from the Lean proof, the Lean proof is the authority.
+
+## References
+
+- Problem: T. F. Bloom, [Erdős Problem #725](https://www.erdosproblems.com/725).
+- Formal statement: Google DeepMind,
+  [formal-conjectures](https://github.com/google-deepmind/formal-conjectures),
+  `FormalConjectures/ErdosProblems/725.lean` (pinned in `lakefile.toml`).
+- Regular bipartite graphs: A. Liebenau, N. Wormald, *Asymptotic enumeration of digraphs and
+  bipartite graphs by degree sequence*, [arXiv:2006.15797](https://arxiv.org/abs/2006.15797),
+  Random Structures & Algorithms 62 (2023).
+- Its Lean formalisation, used here as a dependency: G. Goel, A. Sah, *Majority dynamics on
+  sparse random graphs*, [arXiv:2609.14957](https://arxiv.org/abs/2609.14957);
+  [sparse-majority-dynamics-lean](https://github.com/gopalkgoel/sparse-majority-dynamics-lean)
+  (pinned in `lakefile.toml`).
+- Earlier results on Latin rectangles: Erdős–Kaplansky (1946), Yamamoto (1951), Stein (1978),
+  Godsil–McKay (1990), and E. Li, [arXiv:2608.01671](https://arxiv.org/abs/2608.01671) (2026),
+  for `k = o(n)`. Full references are in the paper.
+- [Lean 4](https://lean-lang.org) and [Mathlib](https://github.com/leanprover-community/mathlib4).
+
+The paper's bibliography lists all other results used (van der Waerden's conjecture, Brègman,
+Talagrand, Latała, Kwan–Sudakov, Ryser, McKay).
