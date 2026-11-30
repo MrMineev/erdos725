@@ -363,6 +363,111 @@ theorem bwd_mem (hσ : σ ∈ cls n j d) (h : Bwd σ p1 p2 p3 p4) :
 
 end membership
 
+/-- The conditions for the exchange of two double edges: `p1` and `p3` are doubled and the two
+new edges are not edges of `σ`. -/
+structure Tl (σ : Equiv.Perm (Pt n j)) (p1 p3 : Pt n j) : Prop where
+  d1 : Dbl (edge σ) p1
+  d3 : Dbl (edge σ) p3
+  f1 : ∀ p, edge σ p ≠ (p1.1, (σ p3).1)
+  f3 : ∀ p, edge σ p ≠ (p3.1, (σ p1).1)
+
+/-- **Exchange of two double edges.** It removes two double edges and creates no multiple edge;
+in the new pairing there is a point `p2` in the column of `p1` whose symbol is the symbol of
+`p3`. -/
+theorem tail_mem {σ : Equiv.Perm (Pt n j)} {p1 p3 : Pt n j} {d : ℕ} (hσ : σ ∈ cls n j (d + 2))
+    (h : Tl σ p1 p3) :
+    σ * Equiv.swap p1 p3 ∈ cls n j d ∧
+      ∃ p2, p2.1 = p1.1 ∧ ((σ * Equiv.swap p1 p3) p2).1 = ((σ * Equiv.swap p1 p3) p3).1 := by
+  classical
+  rw [mem_cls] at hσ
+  rw [mem_cls]
+  obtain ⟨hNT, hcard⟩ := hσ
+  obtain ⟨p2, h21, e21⟩ := h.d1
+  obtain ⟨p4, h43, e43⟩ := h.d3
+  have hne : edge σ p3 ≠ edge σ p1 := by
+    intro e
+    have e' : p3.1 = p1.1 := (Prod.ext_iff.mp e).1
+    refine h.f1 p3 ?_
+    rw [edge, e']
+  have h31 : p3 ≠ p1 := fun e ↦ hne (e ▸ rfl)
+  have h32 : p3 ≠ p2 := fun e ↦ hne (e ▸ e21)
+  have h41 : p4 ≠ p1 := fun e ↦ hne (e43.symm.trans (e ▸ rfl))
+  have h42 : p4 ≠ p2 := fun e ↦ hne (e43.symm.trans (e ▸ e21))
+  have s1 : (σ * Equiv.swap p1 p3) p1 = σ p3 := by simp
+  have s3 : (σ * Equiv.swap p1 p3) p3 = σ p1 := by simp
+  have so : ∀ p, p ≠ p1 → p ≠ p3 → (σ * Equiv.swap p1 p3) p = σ p := by
+    intro p hp1 hp3
+    simp [Equiv.swap_apply_of_ne_of_ne hp1 hp3]
+  have e1 : edge (σ * Equiv.swap p1 p3) p1 = (p1.1, (σ p3).1) := by rw [edge, s1]
+  have e3 : edge (σ * Equiv.swap p1 p3) p3 = (p3.1, (σ p1).1) := by rw [edge, s3]
+  refine ⟨?_, p2, (Prod.ext_iff.mp e21).1, ?_⟩
+  swap
+  · rw [so p2 h21 h32.symm, s3]
+    exact (Prod.ext_iff.mp e21).2
+  set A : Pt n j → Prop := fun p ↦ p = p1 ∨ p = p3 with hAdef
+  have hoff : ∀ p, ¬A p → edge (σ * Equiv.swap p1 p3) p = edge σ p := by
+    intro p hp
+    simp only [hAdef, not_or] at hp
+    rw [edge, so p hp.1 hp.2, edge]
+  have hfresh : ∀ a, A a → ∀ p, edge (σ * Equiv.swap p1 p3) a ≠ edge σ p := by
+    rintro a (rfl | rfl) p
+    · rw [e1]; exact (h.f1 p).symm
+    · rw [e3]; exact (h.f3 p).symm
+  have n13 : edge (σ * Equiv.swap p1 p3) p1 ≠ edge (σ * Equiv.swap p1 p3) p3 := by
+    rw [e1, e3]; intro e
+    refine h.f1 p3 ?_
+    rw [edge, (Prod.mk.inj e).1]
+  have hinj : ∀ a a', A a → A a' → a' ≠ a →
+      edge (σ * Equiv.swap p1 p3) a' ≠ edge (σ * Equiv.swap p1 p3) a := by
+    rintro a a' (rfl | rfl) (rfl | rfl) hne' <;>
+      first | exact absurd rfl hne' | exact n13 | exact n13.symm
+  have hdbl : ∀ p, Dbl (edge (σ * Equiv.swap p1 p3)) p ↔
+      Dbl (edge σ) p ∧ p ≠ p1 ∧ p ≠ p2 ∧ p ≠ p3 ∧ p ≠ p4 := by
+    intro p
+    by_cases hp : A p
+    · rw [dbl_change_on hoff hfresh hp]
+      constructor
+      · rintro ⟨a', ha', hne', e⟩
+        exact absurd e (hinj p a' hp ha' hne')
+      · rintro ⟨-, hn1, -, hn3, -⟩
+        rcases hp with rfl | rfl
+        · exact absurd rfl hn1
+        · exact absurd rfl hn3
+    · rw [dbl_change_off hoff hfresh hp]
+      have hp' := hp
+      simp only [hAdef, not_or] at hp'
+      constructor
+      · rintro ⟨p', hp'A, hne', e⟩
+        simp only [hAdef, not_or] at hp'A
+        refine ⟨⟨p', hne', e⟩, hp'.1, ?_, hp'.2, ?_⟩
+        · rintro rfl
+          exact hp'A.1 (hNT p p' p1 hne' h21.symm e e21.symm)
+        · rintro rfl
+          exact hp'A.2 (hNT p p' p3 hne' h43.symm e e43.symm)
+      · rintro ⟨⟨p', hne', e⟩, -, hn2, -, hn4⟩
+        refine ⟨p', ?_, hne', e⟩
+        rintro (rfl | rfl)
+        · exact hn2 (hNT p' p p2 hne'.symm h21 e.symm e21)
+        · exact hn4 (hNT p' p p4 hne'.symm h43 e.symm e43)
+  refine ⟨noTriple_change hoff hfresh hNT ?_, ?_⟩
+  · intro a a' a'' ha ha' _ hne' _ e _
+    exact absurd e (hinj a a' ha ha' hne')
+  · have hset : dblSet (edge (σ * Equiv.swap p1 p3))
+        = ((((dblSet (edge σ)).erase p1).erase p2).erase p3).erase p4 := by
+      ext p
+      simp only [mem_dblSet, hdbl, mem_erase]
+      tauto
+    have m1 : p1 ∈ dblSet (edge σ) := mem_dblSet.mpr ⟨p2, h21, e21⟩
+    have m2 : p2 ∈ dblSet (edge σ) := mem_dblSet.mpr ⟨p1, h21.symm, e21.symm⟩
+    have m3 : p3 ∈ dblSet (edge σ) := mem_dblSet.mpr ⟨p4, h43, e43⟩
+    have m4 : p4 ∈ dblSet (edge σ) := mem_dblSet.mpr ⟨p3, h43.symm, e43.symm⟩
+    rw [hset, card_erase_of_mem, card_erase_of_mem, card_erase_of_mem, card_erase_of_mem m1,
+      hcard]
+    · omega
+    · exact mem_erase.mpr ⟨h21, m2⟩
+    · exact mem_erase.mpr ⟨h32, mem_erase.mpr ⟨h31, m3⟩⟩
+    · exact mem_erase.mpr ⟨h43, mem_erase.mpr ⟨h42, mem_erase.mpr ⟨h41, m4⟩⟩⟩
+
 end Pairing
 
 end Erdos725Proof
