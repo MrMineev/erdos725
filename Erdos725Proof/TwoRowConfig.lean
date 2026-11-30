@@ -115,6 +115,10 @@ theorem card_filter_of_forall {β : Type*} {s : Finset β} {p : β → Prop} {_ 
     (h : ∀ x ∈ s, p x) : (s.filter p).card = s.card :=
   congrArg card (filter_true_of_mem h)
 
+theorem card_filter_le_card {β : Type*} {s : Finset β} {p : β → Prop} {_ : DecidablePred p} :
+    (s.filter p).card ≤ s.card :=
+  card_filter_le _ _
+
 open scoped Classical in
 /-- The weight of the pair `(σ, τ)`: the number of ordered decompositions of `G` into `k + 2`
 perfect matchings with rows `0` and `1` equal to `σ` and `τ`. -/

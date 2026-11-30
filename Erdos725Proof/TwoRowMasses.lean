@@ -10,7 +10,8 @@ switchable pair is `g₃ = (a, y)`, `g₄ = (b, x)`.
 For a configuration `(σ, τ) = (M₁, M₂)`:
 
 * `zeta σ τ = τ⁻¹ σ` is the permutation `ζ = M₂⁻¹ M₁` of the columns;
-* `TypeII a b σ τ`: `a ∼ b`, the columns `a`, `b` lie in one cycle of `ζ` (type `I` is its negation);
+* `TypeII a b σ τ`: `a ∼ b`, the columns `a`, `b` lie in one cycle of `ζ` (type `I` is the
+  negation);
 * `EvA a b x y σ τ`: `g₁, g₂ ∈ M₁` (the event `𝒜`); `EvB a b x y σ τ`: `g₁ ∈ M₁`, `g₂ ∈ M₂` (`ℬ`);
 * `uMass k G a b x y = wt(𝒜 ∩ I)`, `vMass k G a b x y = wt(𝒜 ∩ II)`,
   `wMass k G a b x y = wt(ℬ ∩ II)` (natural numbers; see `mass` in `TwoRowConfig.lean`).
@@ -320,7 +321,8 @@ theorem pflip_spec {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y)
   have hτa' : τ a ≠ y := fun e ↦ h3 (e ▸ hcf.snd a)
   have hσb' : σ b ≠ x := fun e ↦ h4 (e ▸ hcf.fst b)
   refine ⟨⟨ha1, hb2⟩, ?_, ⟨fun c ↦ ?_, fun c ↦ ?_, fun c ↦ ?_⟩, ?_⟩
-  · have e : zeta σ' τ' = swap a b * ((cflip a σ (τ * swap a b)).2⁻¹ * (cflip a σ (τ * swap a b)).1) := by
+  · have e : zeta σ' τ'
+        = swap a b * ((cflip a σ (τ * swap a b)).2⁻¹ * (cflip a σ (τ * swap a b)).1) := by
       rw [zeta, hσ'def, hτ'def, pflip, mul_inv_rev, swap_inv, mul_assoc]
     rw [TypeII, e, sameCycle_swap_mul_iff hab, sameCycle_cflip]
     exact hCb
@@ -436,7 +438,8 @@ theorem cor_three_i {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y) 
   · rw [e1, e2]; push_cast; ring
   · have h := Nat.mul_le_mul_left ((k + 2) * (k + 1))
       (show vMass k G a b x y + wMass k G a b x y
-        ≤ (uMass k G a b x y + wMass k G a b x y) + (uMass k G a b x y + vMass k G a b x y) by omega)
+        ≤ (uMass k G a b x y + wMass k G a b x y) + (uMass k G a b x y + vMass k G a b x y) by
+          omega)
     rw [e1, e2]
     linarith
 
