@@ -397,4 +397,333 @@ theorem w_fine : ∀ J : ℕ, J + 2 ≤ n → |w J - Wm n d J| ≤ (330 + 5 * E)
 
 end RowData
 
+/-- `ln(1 − x) = −x − x²/2 + O(x³)`. -/
+theorem log_one_sub_bound {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) :
+    |Real.log (1 - x) + x + x ^ 2 / 2| ≤ 2 * x ^ 3 := by
+  have hx : |x| < 1 := by rw [abs_of_nonneg h0]; linarith
+  have key := Real.abs_log_sub_add_sum_range_le hx 2
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, abs_of_nonneg h0] at key
+  have e : (0 : ℝ) + x ^ (0 + 1) / ((0 : ℕ) + 1 : ℝ) + x ^ (1 + 1) / ((1 : ℕ) + 1 : ℝ)
+      + Real.log (1 - x) = Real.log (1 - x) + x + x ^ 2 / 2 := by norm_num; ring
+  rw [e] at key
+  refine key.trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  rw [show (2 : ℕ) + 1 = 3 from rfl]
+  nlinarith [mul_nonneg (pow_nonneg h0 3) (sub_nonneg.mpr h1)]
+
+/-- `ln(1 + y) = y − y²/2 + O(y³)`. -/
+theorem log_one_add_bound {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ 1 / 2) :
+    |Real.log (1 + y) - (y - y ^ 2 / 2)| ≤ 2 * y ^ 3 := by
+  have hy : |(-y)| < 1 := by rw [abs_neg, abs_of_nonneg h0]; linarith
+  have key := Real.abs_log_sub_add_sum_range_le hy 2
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, abs_neg, abs_of_nonneg h0] at key
+  have e : (0 : ℝ) + (-y) ^ (0 + 1) / ((0 : ℕ) + 1 : ℝ) + (-y) ^ (1 + 1) / ((1 : ℕ) + 1 : ℝ)
+      + Real.log (1 - -y) = Real.log (1 + y) - (y - y ^ 2 / 2) := by
+    rw [sub_neg_eq_add]; norm_num; ring
+  rw [e] at key
+  refine key.trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  rw [show (2 : ℕ) + 1 = 3 from rfl]
+  nlinarith [mul_nonneg (pow_nonneg h0 3) (sub_nonneg.mpr h1)]
+
+/-- `|∑_{J<N} f J| ≤ N·B` if every `|f J| ≤ B`. -/
+theorem abs_sum_range_le {N : ℕ} {f : ℕ → ℝ} {B : ℝ} (hf : ∀ J ∈ range N, |f J| ≤ B) :
+    |∑ J ∈ range N, f J| ≤ N * B := by
+  refine (abs_sum_le_sum_abs _ _).trans ?_
+  have := sum_le_card_nsmul (range N) (fun J ↦ |f J|) B hf
+  simpa using this
+
+/-- `∑_{J<N} (a(J+1) + b(J+1)J − c(J+1)²)`. -/
+theorem sum_poly3 (a b c : ℝ) (N : ℕ) :
+    ∑ J ∈ range N, (a * ((J : ℝ) + 1) + b * ((J : ℝ) + 1) * J - c * ((J : ℝ) + 1) ^ 2)
+      = a * N * (N + 1) / 2 + b * ((N : ℝ) - 1) * N * (N + 1) / 3
+        - c * N * (N + 1) * (2 * N + 1) / 6 := by
+  induction N with
+  | zero => simp
+  | succ N ih => rw [sum_range_succ, ih]; push_cast; ring
+
+/-- `∑_{i<N} (p i + q i²)`. -/
+theorem sum_poly2 (p q : ℝ) (N : ℕ) :
+    ∑ i ∈ range N, (p * (i : ℝ) + q * (i : ℝ) ^ 2)
+      = p * N * ((N : ℝ) - 1) / 2 + q * ((N : ℝ) - 1) * N * (2 * N - 1) / 6 := by
+  induction N with
+  | zero => simp
+  | succ N ih => rw [sum_range_succ, ih]; push_cast; ring
+
+/-- The exact second-order terms of `thm:Crow` cancel up to `O(1/d²)`. -/
+theorem Q_closed (x d : ℝ) (hx : x ≠ 0) (hd : d ≠ 0) :
+    (x / d - 1) * (1 + 2 / x) / x ^ 2 * (x - 1) * (x - 1 + 1) / 2
+      + (x / d - 1) * (2 * (x / d) - 4 - (x / d - 1)) / x ^ 4 * (x - 1 - 1) * (x - 1)
+        * (x - 1 + 1) / 3
+      - (x / d - 1) ^ 2 / (2 * x ^ 4) * (x - 1) * (x - 1 + 1) * (2 * (x - 1) + 1) / 6
+      - (1 / (d * x) * x * (x - 1) / 2 + 1 / (2 * (d * x) ^ 2) * (x - 1) * x * (2 * x - 1) / 6)
+      + 1 / 2 - 1 / (3 * x)
+      = -(21 * d ^ 2 * x - 23 * d ^ 2 - 30 * d * x ^ 2 + 30 * d * x + 6 * x ^ 3
+          - 6 * x ^ 2) / (12 * d ^ 2 * x ^ 3) := by
+  field_simp
+  ring
+
+/-- `|Q| ≤ 15x/d³` for `1 ≤ d ≤ x`. -/
+theorem Q_bound (x d : ℝ) (hd1 : 1 ≤ d) (hdx : d ≤ x) :
+    |-(21 * d ^ 2 * x - 23 * d ^ 2 - 30 * d * x ^ 2 + 30 * d * x + 6 * x ^ 3
+          - 6 * x ^ 2) / (12 * d ^ 2 * x ^ 3)| ≤ 15 * x / d ^ 3 := by
+  have hd : 0 < d := by linarith
+  have hx : 0 < x := by linarith
+  have hx1 : d ^ 3 ≤ d ^ 2 * x := by nlinarith [sq_nonneg d]
+  rw [abs_div, abs_neg, abs_of_pos (by positivity : (0 : ℝ) < 12 * d ^ 2 * x ^ 3),
+    div_le_div_iff₀ (by positivity) (by positivity)]
+  have a1 : d ^ 2 * x ≤ x ^ 3 := by nlinarith [mul_le_mul hdx hdx hd.le hx.le]
+  have a3 : d * x ^ 2 ≤ x ^ 3 := by nlinarith
+  have hnum : |21 * d ^ 2 * x - 23 * d ^ 2 - 30 * d * x ^ 2 + 30 * d * x + 6 * x ^ 3
+      - 6 * x ^ 2| ≤ 116 * x ^ 3 + 23 * d ^ 2 + 30 * d * x + 6 * x ^ 2 := by
+    have b1 : 0 ≤ d ^ 2 * x := by positivity
+    have b2 : 0 ≤ d * x ^ 2 := by positivity
+    have b3 : 0 ≤ d * x := by positivity
+    have b4 : 0 ≤ d ^ 2 := by positivity
+    have b5 : 0 ≤ x ^ 2 := by positivity
+    rw [abs_le]; constructor <;> nlinarith
+  -- for `d ≥ 1` the lower-order terms are small; we only need `x ≥ 1`-free bounds here
+  have hd2 : 23 * d ^ 2 + 30 * d * x + 6 * x ^ 2 ≤ 59 * x ^ 2 := by nlinarith
+  have hnum' : |21 * d ^ 2 * x - 23 * d ^ 2 - 30 * d * x ^ 2 + 30 * d * x + 6 * x ^ 3
+      - 6 * x ^ 2| ≤ 116 * x ^ 3 + 59 * x ^ 2 := by linarith
+  have hx2 : x ^ 2 ≤ x ^ 3 := by nlinarith
+  have h175 : |21 * d ^ 2 * x - 23 * d ^ 2 - 30 * d * x ^ 2 + 30 * d * x + 6 * x ^ 3
+      - 6 * x ^ 2| ≤ 175 * x ^ 3 := by linarith
+  have hd3 : (0 : ℝ) ≤ d ^ 3 := by positivity
+  have hx3 : (0 : ℝ) ≤ 175 * x ^ 3 := by positivity
+  nlinarith [mul_le_mul_of_nonneg_right h175 hd3, mul_le_mul_of_nonneg_left hx1 hx3]
+
+/-- `Z_J = (J+1)ρ/n²`, the main term of `y_{J+1} = r_{J+1} − 1`. -/
+noncomputable def Zm (n : ℕ) (d : ℝ) (J : ℕ) : ℝ :=
+  ((J : ℝ) + 1) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2
+
+/-- `Y_J = Z_J (W_J − Jρ/n²)`, the second-order expansion of `y_{J+1}`. -/
+noncomputable def Ym (n : ℕ) (d : ℝ) (J : ℕ) : ℝ :=
+  Zm n d J * (Wm n d J - (J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2)
+
+namespace RowData
+
+variable {n : ℕ} {d β E : ℝ} {w r : ℕ → ℝ} (h : RowData n d β E w r)
+include h
+
+theorem Z_bounds {J : ℕ} (hJ : J + 1 ≤ n) : 0 ≤ Zm n d J ∧ Zm n d J ≤ 1 / d := by
+  unfold Zm
+  have hn := h.n_pos
+  have hρ := h.rho_nn
+  have hJn : (J : ℝ) + 1 ≤ n := by exact_mod_cast hJ
+  refine ⟨div_nonneg (mul_nonneg (by positivity) hρ) (by positivity), ?_⟩
+  calc ((J : ℝ) + 1) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2
+      ≤ (n : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hJn hρ) (by positivity)
+    _ = ((n : ℝ) / d - 1) / n := by field_simp
+    _ ≤ 1 / d := h.rho_div
+
+theorem y_eq {J : ℕ} (hJ : J + 2 ≤ n) : r (J + 1) - 1 = Zm n d J * (w J / r J) := by
+  have hr := h.r_pos (J := J) (by omega)
+  have hn := h.n_pos
+  rw [h.rrec J hJ]
+  unfold Zm
+  field_simp
+  ring
+
+/-- `|Jρ/n² − y_J| ≤ (59 + E)/d²`. -/
+theorem y_sub_lin {J : ℕ} (hJ : J + 2 ≤ n) :
+    |(J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2 - (r J - 1)| ≤ (59 + E) / d ^ 2 := by
+  have h0 : 0 ≤ (59 + E) / d ^ 2 := by have := h.hE; have := h.d_pos; positivity
+  cases J with
+  | zero => rw [h.r0]; simpa using h0
+  | succ K =>
+    rw [h.y_eq (J := K) (by omega)]
+    have e : ((K + 1 : ℕ) : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2 - Zm n d K * (w K / r K)
+        = - (Zm n d K * (w K / r K - 1)) := by unfold Zm; push_cast; ring
+    rw [e, abs_neg, abs_mul]
+    obtain ⟨z0, z1⟩ := h.Z_bounds (J := K) (by omega)
+    rw [abs_of_nonneg z0]
+    have := h.w_div_r (J := K) (by omega)
+    calc Zm n d K * |w K / r K - 1| ≤ 1 / d * ((59 + E) / d) :=
+          mul_le_mul z1 this (abs_nonneg _) (by have := h.d_pos; positivity)
+      _ = (59 + E) / d ^ 2 := by ring
+
+/-- `|w_J/r_J − (W_J − Jρ/n²)| ≤ (434 + 6E)/d²`. -/
+theorem q_bound {J : ℕ} (hJ : J + 2 ≤ n) :
+    |w J / r J - (Wm n d J - (J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2)|
+      ≤ (434 + 6 * E) / d ^ 2 := by
+  obtain ⟨hr1, hr5⟩ := h.r_bounds J (by omega)
+  have hr0 : 0 < r J := by linarith
+  have hd := h.d_pos
+  set y := r J - 1 with hy
+  have hy0 : 0 ≤ y := by linarith
+  have hy5 : y ≤ 5 / d := by linarith
+  have e : w J / r J - (Wm n d J - (J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2)
+      = (w J - Wm n d J) / r J - y * (Wm n d J - 1) / r J
+        + ((J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2 - y) + y ^ 2 / r J := by
+    rw [hy]; field_simp; ring
+  rw [e]
+  have hdiv : ∀ a : ℝ, |a / r J| ≤ |a| := fun a ↦ by
+    rw [abs_div, abs_of_pos hr0]; exact div_le_self (abs_nonneg _) hr1
+  have b1 := (hdiv (w J - Wm n d J)).trans (h.w_fine J hJ)
+  have b2 : |y * (Wm n d J - 1) / r J| ≤ 20 / d ^ 2 := by
+    refine (hdiv _).trans ?_
+    rw [abs_mul, abs_of_nonneg hy0]
+    calc y * |Wm n d J - 1| ≤ 5 / d * (4 / d) :=
+          mul_le_mul hy5 (h.W_sub_one (by omega)) (abs_nonneg _) (by positivity)
+      _ = 20 / d ^ 2 := by ring
+  have b3 := h.y_sub_lin hJ
+  have b4 : |y ^ 2 / r J| ≤ 25 / d ^ 2 := by
+    refine (hdiv _).trans ?_
+    rw [abs_of_nonneg (by positivity)]
+    calc y ^ 2 ≤ (5 / d) ^ 2 := pow_le_pow_left₀ hy0 hy5 2
+      _ = 25 / d ^ 2 := by ring
+  have t1 := abs_add_three ((w J - Wm n d J) / r J - y * (Wm n d J - 1) / r J)
+    ((J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2 - y) (y ^ 2 / r J)
+  have t2 := abs_sub ((w J - Wm n d J) / r J) (y * (Wm n d J - 1) / r J)
+  have e2 : (434 + 6 * E) / d ^ 2
+      = (330 + 5 * E) / d ^ 2 + 20 / d ^ 2 + (59 + E) / d ^ 2 + 25 / d ^ 2 := by ring
+  linarith
+
+/-- `|y_{J+1} − Y_J| ≤ (434 + 6E)/d³`. -/
+theorem y_sub_Y {J : ℕ} (hJ : J + 2 ≤ n) :
+    |(r (J + 1) - 1) - Ym n d J| ≤ (434 + 6 * E) / d ^ 3 := by
+  rw [h.y_eq hJ]
+  unfold Ym
+  rw [← mul_sub, abs_mul]
+  obtain ⟨z0, z1⟩ := h.Z_bounds (J := J) (by omega)
+  rw [abs_of_nonneg z0]
+  have hd := h.d_pos
+  calc Zm n d J * |w J / r J - (Wm n d J - (J : ℝ) * ((n : ℝ) / d - 1) / (n : ℝ) ^ 2)|
+      ≤ 1 / d * ((434 + 6 * E) / d ^ 2) :=
+        mul_le_mul z1 (h.q_bound hJ) (abs_nonneg _) (by positivity)
+    _ = (434 + 6 * E) / d ^ 3 := by ring
+
+/-- `|ln r_{J+1} − (Y_J − Z_J²/2)| ≤ (861 + 9E)/d³`. -/
+theorem log_r_sub {J : ℕ} (hJ : J + 2 ≤ n) :
+    |Real.log (r (J + 1)) - (Ym n d J - Zm n d J ^ 2 / 2)| ≤ (861 + 9 * E) / d ^ 3 := by
+  obtain ⟨hr1, hr5⟩ := h.r_bounds (J + 1) (by omega)
+  have hd := h.d_pos
+  have hsmall := h.inv_d_small
+  set y := r (J + 1) - 1 with hy
+  have hy0 : 0 ≤ y := by linarith
+  have hy5 : y ≤ 5 / d := by linarith
+  have hy12 : y ≤ 1 / 2 := by
+    have : 5 / d = 5 * (1 / d) := by ring
+    linarith
+  have hr : r (J + 1) = 1 + y := by rw [hy]; ring
+  have L1 := log_one_add_bound hy0 hy12
+  rw [← hr] at L1
+  have L1' : 2 * y ^ 3 ≤ 250 / d ^ 3 := by
+    calc 2 * y ^ 3 ≤ 2 * (5 / d) ^ 3 := by gcongr
+      _ = 250 / d ^ 3 := by ring
+  have L2 := h.y_sub_Y hJ
+  rw [← hy] at L2
+  obtain ⟨z0, z1⟩ := h.Z_bounds (J := J) (by omega)
+  have hyZ : y - Zm n d J = Zm n d J * (w J / r J - 1) := by
+    rw [hy, h.y_eq hJ]; ring
+  have L3 : |y ^ 2 - Zm n d J ^ 2| ≤ 6 * (59 + E) / d ^ 3 := by
+    have e : y ^ 2 - Zm n d J ^ 2 = (y - Zm n d J) * (y + Zm n d J) := by ring
+    rw [e, abs_mul, hyZ, abs_mul, abs_of_nonneg z0,
+      abs_of_nonneg (by linarith : (0 : ℝ) ≤ y + Zm n d J)]
+    have hw := h.w_div_r (J := J) (by omega)
+    calc Zm n d J * |w J / r J - 1| * (y + Zm n d J)
+        ≤ 1 / d * ((59 + E) / d) * (5 / d + 1 / d) := by
+          apply mul_le_mul (mul_le_mul z1 hw (abs_nonneg _) (by positivity)) (by linarith)
+            (by linarith) (by have := h.hE; positivity)
+      _ = 6 * (59 + E) / d ^ 3 := by ring
+  have e : Real.log (r (J + 1)) - (Ym n d J - Zm n d J ^ 2 / 2)
+      = (Real.log (r (J + 1)) - (y - y ^ 2 / 2)) + (y - Ym n d J)
+        - (y ^ 2 - Zm n d J ^ 2) / 2 := by ring
+  rw [e]
+  have t := abs_add_three (Real.log (r (J + 1)) - (y - y ^ 2 / 2)) (y - Ym n d J)
+    (-((y ^ 2 - Zm n d J ^ 2) / 2))
+  rw [← sub_eq_add_neg, abs_neg, abs_div, abs_two] at t
+  have e2 : (861 + 9 * E) / d ^ 3
+      = 250 / d ^ 3 + (434 + 6 * E) / d ^ 3 + 6 * (59 + E) / d ^ 3 / 2 := by ring
+  linarith
+
+/-- `|ln(1 − i/(dn)) + i/(dn) + (i/(dn))²/2| ≤ 2/d³` for `i < n`. -/
+theorem log_x_sub {i : ℕ} (hi : i < n) :
+    |Real.log (1 - (i : ℝ) / (d * n)) + (i : ℝ) / (d * n) + ((i : ℝ) / (d * n)) ^ 2 / 2|
+      ≤ 2 / d ^ 3 := by
+  have hd := h.d_pos
+  have hn := h.n_pos
+  have hin : (i : ℝ) ≤ n := by exact_mod_cast hi.le
+  have hx0 : 0 ≤ (i : ℝ) / (d * n) := by positivity
+  have hx1 : (i : ℝ) / (d * n) ≤ 1 / d := by
+    rw [div_le_div_iff₀ (by positivity) hd]; nlinarith
+  have hx2 : (i : ℝ) / (d * n) ≤ 1 / 2 := by linarith [h.inv_d_small]
+  refine (log_one_sub_bound hx0 hx2).trans ?_
+  calc 2 * ((i : ℝ) / (d * n)) ^ 3 ≤ 2 * (1 / d) ^ 3 := by gcongr
+    _ = 2 / d ^ 3 := by ring
+
+/-- `Y_J − Z_J²/2` is a quadratic polynomial in `J`. -/
+theorem YZ_poly (J : ℕ) :
+    Ym n d J - Zm n d J ^ 2 / 2
+      = ((n : ℝ) / d - 1) * (1 + 2 / n) / (n : ℝ) ^ 2 * ((J : ℝ) + 1)
+        + ((n : ℝ) / d - 1) * (2 * ((n : ℝ) / d) - 4 - ((n : ℝ) / d - 1)) / (n : ℝ) ^ 4
+          * ((J : ℝ) + 1) * J
+        - ((n : ℝ) / d - 1) ^ 2 / (2 * (n : ℝ) ^ 4) * ((J : ℝ) + 1) ^ 2 := by
+  have := h.n_pos.ne'
+  unfold Ym Zm Wm
+  field_simp
+  ring
+
+/-- **The row expansion of Theorem `thm:Crow`:**
+`|∑_{J<n} ln r_J + ∑_{i<n} ln(1 − i/(dn)) + 1/2 − 1/(3n)| ≤ (878 + 9E) n/d³`. -/
+theorem row_bound :
+    |∑ J ∈ range n, Real.log (r J) + ∑ i ∈ range n, Real.log (1 - (i : ℝ) / (d * n))
+        + 1 / 2 - 1 / (3 * (n : ℝ))| ≤ (878 + 9 * E) * n / d ^ 3 := by
+  have hd := h.d_pos
+  have hn := h.n_pos
+  obtain ⟨N, hnN⟩ : ∃ N, n = N + 1 := ⟨n - 1, by have := h.hn; omega⟩
+  have hN : (N : ℝ) = (n : ℝ) - 1 := by rw [hnN]; push_cast; ring
+  have hsum : ∑ J ∈ range n, Real.log (r J) = ∑ J ∈ range N, Real.log (r (J + 1)) := by
+    rw [hnN, sum_range_succ', h.r0, Real.log_one, add_zero]
+  have hS1 : |∑ J ∈ range N, (Real.log (r (J + 1)) - (Ym n d J - Zm n d J ^ 2 / 2))|
+      ≤ N * ((861 + 9 * E) / d ^ 3) :=
+    abs_sum_range_le fun J hJ ↦ h.log_r_sub (by have := mem_range.mp hJ; omega)
+  have hS2 : |∑ i ∈ range n, (Real.log (1 - (i : ℝ) / (d * n)) + (i : ℝ) / (d * n)
+      + ((i : ℝ) / (d * n)) ^ 2 / 2)| ≤ n * (2 / d ^ 3) :=
+    abs_sum_range_le fun i hi ↦ h.log_x_sub (mem_range.mp hi)
+  have hY := (sum_congr rfl fun J (_ : J ∈ range N) ↦ h.YZ_poly J).trans (sum_poly3 _ _ _ N)
+  have hX : ∑ i ∈ range n, ((i : ℝ) / (d * n) + ((i : ℝ) / (d * n)) ^ 2 / 2)
+      = 1 / (d * n) * n * ((n : ℝ) - 1) / 2
+        + 1 / (2 * (d * n) ^ 2) * ((n : ℝ) - 1) * n * (2 * n - 1) / 6 := by
+    rw [← sum_poly2]
+    exact sum_congr rfl fun i _ ↦ by ring
+  have d1 : ∑ J ∈ range N, Real.log (r (J + 1))
+      = ∑ J ∈ range N, (Real.log (r (J + 1)) - (Ym n d J - Zm n d J ^ 2 / 2))
+        + ∑ J ∈ range N, (Ym n d J - Zm n d J ^ 2 / 2) := by
+    rw [← sum_add_distrib]; exact sum_congr rfl fun _ _ ↦ by ring
+  have d2 : ∑ i ∈ range n, Real.log (1 - (i : ℝ) / (d * n))
+      = ∑ i ∈ range n, (Real.log (1 - (i : ℝ) / (d * n)) + (i : ℝ) / (d * n)
+          + ((i : ℝ) / (d * n)) ^ 2 / 2)
+        - ∑ i ∈ range n, ((i : ℝ) / (d * n) + ((i : ℝ) / (d * n)) ^ 2 / 2) := by
+    rw [← sum_sub_distrib]; exact sum_congr rfl fun _ _ ↦ by ring
+  have hQ := Q_closed (n : ℝ) d hn.ne' hd.ne'
+  have hQb := Q_bound (n : ℝ) d (by linarith [h.hd]) h.d_le
+  rw [hsum, d1, d2, hY, hX, hN]
+  set S1 := ∑ J ∈ range N, (Real.log (r (J + 1)) - (Ym n d J - Zm n d J ^ 2 / 2))
+  set S2 := ∑ i ∈ range n, (Real.log (1 - (i : ℝ) / (d * n)) + (i : ℝ) / (d * n)
+      + ((i : ℝ) / (d * n)) ^ 2 / 2)
+  set Qf := -(21 * d ^ 2 * (n : ℝ) - 23 * d ^ 2 - 30 * d * (n : ℝ) ^ 2 + 30 * d * (n : ℝ)
+      + 6 * (n : ℝ) ^ 3 - 6 * (n : ℝ) ^ 2) / (12 * d ^ 2 * (n : ℝ) ^ 3)
+  have e : S1 + ((n / d - 1) * (1 + 2 / n) / (n : ℝ) ^ 2 * ((n : ℝ) - 1) * ((n : ℝ) - 1 + 1) / 2
+      + (n / d - 1) * (2 * (n / d) - 4 - (n / d - 1)) / (n : ℝ) ^ 4 * ((n : ℝ) - 1 - 1)
+        * ((n : ℝ) - 1) * ((n : ℝ) - 1 + 1) / 3
+      - (n / d - 1) ^ 2 / (2 * (n : ℝ) ^ 4) * ((n : ℝ) - 1) * ((n : ℝ) - 1 + 1)
+        * (2 * ((n : ℝ) - 1) + 1) / 6)
+      + (S2 - (1 / (d * n) * n * ((n : ℝ) - 1) / 2
+        + 1 / (2 * (d * n) ^ 2) * ((n : ℝ) - 1) * n * (2 * n - 1) / 6))
+      + 1 / 2 - 1 / (3 * (n : ℝ)) = S1 + S2 + Qf := by
+    rw [← hQ]; ring
+  rw [e]
+  have hNx : (N : ℝ) ≤ n := by rw [hN]; linarith
+  have t := abs_add_three S1 S2 Qf
+  have e2 : (878 + 9 * E) * (n : ℝ) / d ^ 3
+      = n * ((861 + 9 * E) / d ^ 3) + n * (2 / d ^ 3) + 15 * n / d ^ 3 := by ring
+  have h3 : (N : ℝ) * ((861 + 9 * E) / d ^ 3) ≤ n * ((861 + 9 * E) / d ^ 3) :=
+    mul_le_mul_of_nonneg_right hNx (by have := h.hE; positivity)
+  linarith
+
+end RowData
+
 end Erdos725Proof.ThmC
