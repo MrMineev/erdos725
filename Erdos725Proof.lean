@@ -48,6 +48,11 @@ import Erdos725Proof.LatalaSpectral
 import Erdos725Proof.Talagrand
 import Erdos725Proof.TalagrandDistance
 import Erdos725Proof.TalagrandMeasure
+import Erdos725Proof.ThmCDefs
+import Erdos725Proof.ThmCExact
+import Erdos725Proof.ThmCReal
+import Erdos725Proof.ThmCRow
+import Erdos725Proof.ThmCMain
 
 /-!
 # Towards Erdős Problem 725

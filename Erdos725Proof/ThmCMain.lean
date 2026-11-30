@@ -39,7 +39,7 @@ theorem base_err {n : ℝ} (hn : 3 ≤ n) : (1 + Real.log n) / (n - 1) ≤ 3 * (
     rw [Real.le_log_iff_exp_le (by linarith)]
     linarith [Real.exp_one_lt_d9]
   rw [div_le_iff₀ (by linarith)]
-  have : 3 * (Real.log n / n) * (n - 1) = 3 * Real.log n - 3 * Real.log n / n := by
+  have : 3 * (Real.log n / n) * (n - 1) = 3 * Real.log n - 3 * (Real.log n / n) := by
     field_simp
   rw [this]
   have : Real.log n / n ≤ Real.log n / 3 := div_le_div_of_nonneg_left (by linarith) (by norm_num) hn
@@ -107,7 +107,7 @@ theorem theoremC_of (hA : ThmCApriori) (hF : ThmCFour) : TheoremC := by
       have hc := inv_cube_step hD
       have e1 : (n : ℝ) - ((j + 1 : ℕ) : ℝ) = (n : ℝ) - j - 1 := by push_cast; ring
       rw [e1]
-      have t := abs_add (Dl (j + 1) - Dl j) (Dl j - Dl k₁)
+      have t := abs_add_le (Dl (j + 1) - Dl j) (Dl j - Dl k₁)
       rw [show Dl (j + 1) - Dl j + (Dl j - Dl k₁) = Dl (j + 1) - Dl k₁ by ring] at t
       have e2 : 102578 * (n : ℝ) / ((n : ℝ) - j) ^ 3 = 102578 * n * (1 / ((n : ℝ) - j) ^ 3) := by
         ring
@@ -122,13 +122,12 @@ theorem theoremC_of (hA : ThmCApriori) (hF : ThmCFour) : TheoremC := by
     refine (abs_log_sub_le_denseErr hk₁n h3 hn3).trans ?_
     unfold denseErr
     rw [hK₂, mul_div_assoc]
-    rw [mul_assoc 3]
-    rw [mul_comm 3 (450 * 3 ^ 6 * Real.exp (8 * 3)), mul_assoc]
-    exact mul_le_mul_of_nonneg_left (base_err (by linarith)) (by positivity)
+    exact le_trans (mul_le_mul_of_nonneg_left (base_err (by linarith)) (by positivity))
+      (le_of_eq (by ring))
   have ht := tele k hk₁k le_rfl
   have hnk : (0 : ℝ) < (n : ℝ) - k := by linarith
   have hsq : 0 ≤ 1 / ((n : ℝ) - k₁) ^ 2 := by positivity
-  have t := abs_add (Dl k - Dl k₁) (Dl k₁)
+  have t := abs_add_le (Dl k - Dl k₁) (Dl k₁)
   rw [sub_add_cancel] at t
   have hlog : 0 ≤ Real.log n / n := div_nonneg (Real.log_nonneg (by linarith)) hn0.le
   have hq : 0 ≤ (n : ℝ) / ((n : ℝ) - k) ^ 2 := by positivity
