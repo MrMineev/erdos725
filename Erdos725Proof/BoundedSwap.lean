@@ -155,3 +155,5 @@ theorem mass_evU_le {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y) 
       + mass k G (fun σ τ ↦ EvU G a b x y σ τ ∧ ¬ TypeII a b σ τ) := by exact_mod_cast h3.symm
   have := hΛ.nonneg
   nlinarith
+
+end Erdos725Proof

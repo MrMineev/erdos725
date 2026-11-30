@@ -387,3 +387,5 @@ theorem cor_z_div {G : Graph n} (hG : IsRegular (k + 2) G) {a b x y : Fin n}
     positivity
   rw [div_le_div_iff₀ hK huw]
   linarith
+
+end Erdos725Proof
