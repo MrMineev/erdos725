@@ -257,14 +257,14 @@ theorem uMass_le_vMass_switch {G : Graph n} {a b x y : Fin n} (hs : Switchable G
 theorem uMass_switch {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y) :
     uMass k (switch G a b x y) a b y x = vMass k G a b x y := by
   refine le_antisymm ?_ (vMass_le_uMass_switch hs)
-  have := uMass_le_vMass_switch (k := k) hs.switch
+  have := uMass_le_vMass_switch (k := k) hs.reverse
   rwa [hs.switch_switch] at this
 
 /-- Step (3) of Lemma 3.2: `v' = u`. -/
 theorem vMass_switch {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y) :
     vMass k (switch G a b x y) a b y x = uMass k G a b x y := by
   refine le_antisymm ?_ (uMass_le_vMass_switch hs)
-  have := vMass_le_uMass_switch (k := k) hs.switch
+  have := vMass_le_uMass_switch (k := k) hs.reverse
   rwa [hs.switch_switch] at this
 
 -- ### Step (4): interchanging the rows along the path from `x` to `y`
@@ -405,7 +405,7 @@ theorem wMass_le_wMass_switch {G : Graph n} {a b x y : Fin n} (hs : Switchable G
 theorem wMass_switch {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y) :
     wMass k (switch G a b x y) a b y x = wMass k G a b x y := by
   refine le_antisymm ?_ (wMass_le_wMass_switch hs)
-  have := wMass_le_wMass_switch (k := k) hs.switch
+  have := wMass_le_wMass_switch (k := k) hs.reverse
   rwa [hs.switch_switch] at this
 
 -- ### Lemma 3.2 and Corollary 3.3
@@ -422,7 +422,7 @@ theorem lemma_three {G : Graph n} {a b x y : Fin n} (hs : Switchable G a b x y) 
         + (k + 2) * (k + 1) * (vMass k G a b x y + wMass k G a b x y) := by
   constructor
   · rw [decompCount_eq_mass hs.2.2.1 hs.2.2.2.1, mass_evA, mass_evB]
-  · rw [decompCount_eq_mass hs.switch.2.2.1 hs.switch.2.2.2.1, mass_evA, mass_evB,
+  · rw [decompCount_eq_mass hs.reverse.2.2.1 hs.reverse.2.2.2.1, mass_evA, mass_evB,
       uMass_switch hs, vMass_switch hs, wMass_switch hs, add_comm (vMass k G a b x y)]
 
 /-- **Corollary 3.3 (i)**, division-free: `f(G') - f(G) = h (h - 1) (v - u)`, and
