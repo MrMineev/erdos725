@@ -1,0 +1,590 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\sym}{\mathrm{sym}}
+\newcommand{\GM}{\mathrm{GM}}
+\title{The number of Latin rectangles with $k\le(1-\eta)n$ rows:\\ an asymptotic formula by switching}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $L(k,n)$ be the number of $k\times n$ Latin rectangles. We prove that for every fixed
+$\eta>0$, uniformly for $k\le(1-\eta)n$,
+\[L(k,n)=\Big(1+O_\eta\Big(\frac{\ln n}{n}\Big)\Big)\,(n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}
+\frac{((n-k)n)!}{(n^2)!}\;e^{-\frac k2+\frac k{3n}} .\]
+Erd\H{o}s Problem~725 asks for such a formula; this gives one for every $k$ that stays a
+fixed proportion below $n$. Asymptotic formulas were known for $k=o(n^{6/7})$ (Godsil and McKay) and $k=o(n)$ (Li). The
+error is explicit: with $\lambda=n/(n-k)$ the logarithms of the two sides differ by at most
+$450\,\lambda^6e^{8\lambda}(1+\ln n)/(n-1)$, for all $k<n$ and $n\ge3$. The proof is elementary.
+The ratio $L(m+1,n)/L(m,n)$ is written as $n!$ times a product of $n$ probabilities; exchanging
+two columns along a chain of rows is a symmetry of the set of Latin rectangles, and it gives
+exact identities between these probabilities and a few others. No permanent bound is used.
+The main theorems are formally verified in Lean~4, for the count \texttt{Erdos725.L} of the
+Formal Conjectures library.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this note and the accompanying Lean
+formalization were produced by Devin, an AI system built by Cognition AI, directed by the
+author. The author did not verify the written proofs line by line.
+
+\medskip\noindent\textbf{Status.} Theorems~\ref{thm:row}, \ref{thm:dense} and~\ref{thm:closed}
+are certified by the Lean proof (Section~\ref{sec:lean}), with the constants stated. The
+written proofs below follow the same route but track constants less carefully
+(Remark~\ref{rem:const}). An earlier version of the written proof was read once by an AI referee; no human expert has
+read it. The comparison with the literature in Section~\ref{sec:known} rests on a search by
+the AI system and is incomplete.
+\end{abstract}
+
+\section{Statements}
+
+A $k\times n$ \emph{Latin rectangle} is a $k\times n$ array with entries in an $n$-element set
+in which no symbol occurs twice in a row or in a column; $L(k,n)$ is the number of such arrays.
+For an $m$-row rectangle we write
+\[d=n-m,\qquad \alpha=\frac mn,\qquad \rho=\frac md,\qquad \lambda=\frac nd .\]
+
+\begin{theorem}[row ratio]\label{thm:row}
+For all $n\ge3$ and $0\le m<n$,
+\[\Big|\ln\frac{L(m+1,n)}{L(m,n)}-\ln\Big(n!\Big(\frac dn\Big)^n\Big)-\frac m{2d}\Big|
+\le\frac{8\lambda^4e^{4\lambda}}{n-1}.\]
+\end{theorem}
+
+Let $\GM(k,n)=(n!)^k\big(\frac{(n)_k}{n^k}\big)^n\big(1-\frac kn\big)^{-n/2}e^{-k/2}$ be the
+formula of Godsil and McKay, where $(n)_k=n(n-1)\cdots(n-k+1)$.
+
+\begin{theorem}[bounded factor]\label{thm:dense}
+For all $n\ge3$ and $k<n$, with $\lambda=n/(n-k)$,
+\[\big|\ln L(k,n)-\ln\GM(k,n)\big|\le 9\lambda^4e^{4\lambda}.\]
+\end{theorem}
+
+\begin{theorem}[closed form]\label{thm:closed}
+For all $n\ge3$ and $k<n$, with $\lambda=n/(n-k)$,
+\[\Big|\ln L(k,n)-\ln\Big((n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}\frac{((n-k)n)!}{(n^2)!}\Big)
++\frac k2-\frac k{3n}\Big|\le\frac{450\,\lambda^6e^{8\lambda}\,(1+\ln n)}{n-1}.\]
+\end{theorem}
+
+For $k\le(1-\eta)n$ we have $\lambda\le1/\eta$, so Theorem~\ref{thm:closed} gives the formula
+of the abstract. The bounds are useful as long as $\lambda\le c\ln n$ with $c<\frac18$, that
+is for $n-k\ge 8n/\ln n$ or so; they say nothing for $n-k=o(n/\ln n)$ and nothing for Latin
+squares.
+
+Theorem~\ref{thm:closed} follows from a statement about one row. Put
+\[F(n,m)=n!\;d^{\,2n}\,\frac{(dn-n)!}{(dn)!},\qquad d=n-m .\]
+$F(n,m)$ is the expected number of perfect matchings in the pairing model of a
+$d$-regular bipartite multigraph on $n+n$ vertices;
+the product $\prod_{m<k}F(n,m)$ telescopes to
+$(n!)^k\big(\frac{n!}{(n-k)!}\big)^{2n}\frac{((n-k)n)!}{(n^2)!}$.
+
+\begin{theorem}[row ratio, second order]\label{thm:row2}
+For all $n\ge3$ and $m\le n-2$,
+\[\Big|\ln\frac{L(m+1,n)}{L(m,n)}-\ln F(n,m)+\frac12-\frac1{3n}\Big|
+\le\frac{300\,\lambda^6e^{8\lambda}\,(1+\ln n)}{(n-1)^2}.\]
+\end{theorem}
+
+In terms of $\alpha$: $\ln\frac{L(m+1,n)}{L(m,n)}=\ln\big(n!(d/n)^n\big)+\frac m{2d}+
+\frac{c_2(\alpha)}n+O_\eta\big(\frac{\ln n}{n^2}\big)$ with
+$c_2(\alpha)=\frac{\alpha(2\alpha-1)}{6(1-\alpha)^2}$.
+
+\begin{remark}[constants]\label{rem:const}
+The written proofs give Theorem~\ref{thm:row} with the bound $10\lambda^4e^{8\lambda}/n$ for
+$n\ge20$, and Theorems~\ref{thm:closed} and~\ref{thm:row2} with an error
+$O_\eta(\ln n/n)$ and $O_\eta(\ln n/n^2)$ for $d\ge\eta n$, without explicit constants. The
+constants in the statements above are those of the Lean proof. The Lean proof works with
+\emph{directed} links (a path with a marked start), where this text uses unordered pairs of
+ends; this removes factors $\frac12$ and gives smaller exponents. Apart from this, and from
+the two points listed in Section~\ref{sec:lean}, the Lean proof follows the text.
+\end{remark}
+
+\subsection{Known results}\label{sec:known}
+Erd\H{o}s and Kaplansky \cite{EK} found the asymptotics of $L(k,n)$ for $k=o((\ln n)^{3/2})$,
+Yamamoto \cite{Yam} for $k=o(n^{1/3})$, Godsil and McKay \cite{GM} proved
+$L(k,n)\sim\GM(k,n)$ for $k=o(n^{6/7})$, and Li \cite{Li} for $k=o(n)$; Erd\H{o}s Problem~725
+\cite{EP} asks for an asymptotic formula for larger $k$. For $k$ proportional to $n$ the
+formula $\GM(k,n)$ is not asymptotically correct: comparing the row ratios of $\GM$ with
+Theorem~\ref{thm:row2}, a short computation gives, for $k/n\to\kappa\in(0,1)$,
+\[\frac{L(k,n)}{\GM(k,n)}\to\exp\Big(-\int_0^\kappa\frac{3+2\alpha-4\alpha^2}{12(1-\alpha)^2}\,d\alpha\Big)<1 .\]
+For
+$k\le(1-\eta)n$ the earlier note \cite{rect} gives $L(k,n)=\GM(k,n)e^{O_\eta(n)}$.
+We were told of a conjecture of Leckey, Liebenau and Wormald of the form of
+Theorem~\ref{thm:closed} with an unspecified factor depending on $k/n$, and of a conjecture
+of Eberhard, Manners and Mrazovi\'c that
+$L(n,n)\sim e^{5/6-n/2}(n!)^{3n}/(n^2)!$, which is the formula of Theorem~\ref{thm:closed}
+at $k=n-1$. We have not read these sources and do not know whether results overlapping
+with ours have been announced. Nothing in this note applies to squares.
+
+\section{Setting, symmetries, switches}\label{sec:setting}
+
+Rows are indexed by $[m]$, columns and symbols by $\{0,\dots,n-1\}$. For a rectangle $R$,
+$U_{cs}$ is the event that symbol $s$ occurs in column $c$. For $0\le J\le n$ let
+\[\Omega_J=\{m\times n\text{ Latin rectangles }R:\ R[r,i]\ne i\text{ for all rows }r
+\text{ and all }i<J\},\]
+$N_J=|\Omega_J|$, and $\PP_J$ the uniform measure on $\Omega_J$. An index $i$ is
+\emph{matched} (for $J$) if $i<J$ and \emph{free} if $i\ge J$. So $N_0=L(m,n)$, and
+\begin{equation}\label{eq:ends}n!\,N_n=L(m+1,n):\end{equation}
+count the pairs ($R$, appended row $\pi$); relabelling the symbols by $\pi^{-1}$ maps the
+rectangles to which $\pi$ can be appended onto $\Omega_n$.
+
+\paragraph{Symmetries.} Let $G_J$ be the set of pairs $(\pi,\pi')$ of permutations of
+$\{0,\dots,n-1\}$ with $\pi(\{i<J\})=\{i<J\}$ and $\pi'=\pi$ on $\{i<J\}$. The pair acts by
+$((\pi,\pi')R)[r,\pi(c)]=\pi'(R[r,c])$. It maps Latin rectangles to Latin rectangles and the
+set of cells $\{(i,i):i<J\}$ to itself, so it is a bijection of $\Omega_J$. In particular
+$G_J$ contains $(\pi,\mathrm{id})$ for every permutation $\pi$ of the free columns and
+$(\mathrm{id},\pi')$ for every permutation $\pi'$ of the free symbols. ``By symmetry'' means:
+apply such an element.
+
+\begin{lemma}[exchangeability]\label{lem:X}
+Let $\mathcal F$ be a set of columns free for $K$, $Z\subset\Omega_K$ an event invariant under
+$(\pi,\mathrm{id})$ for all permutations $\pi$ of $\mathcal F$, and $(B_v)_{v\in\mathcal F}$
+events with $(\pi,\mathrm{id})B_v=B_{\pi(v)}$ and $\sum_{v\in\mathcal F}1_{B_v}\le k$
+pointwise. Then $\PP_K(Z\cap B_v)\le k\,\PP_K(Z)/|\mathcal F|$ for each $v$. The same holds
+for a set of free symbols.
+\end{lemma}
+\begin{proof}The $|\mathcal F|$ numbers $\PP_K(Z\cap B_v)$ are equal and their sum is at most
+$k\,\PP_K(Z)$.\end{proof}
+
+\paragraph{Switches.} Let $c\ne c'$ be columns free for $J$. Let $\Gamma_{c,c'}(R)$ be the
+multigraph on the set of symbols with one edge $e_r=\{R[r,c],R[r,c']\}$ for each row $r$. The
+degree of a symbol is the number of the columns $c,c'$ that contain it, so every component is
+a path or a cycle (isolated vertices are ignored). For a component $K$ let
+$\mathrm{swap}_K(R)$ be $R$ with $R[r,c]$ and $R[r,c']$ exchanged for all rows $r$ with
+$e_r\in K$.
+
+\begin{lemma}[switch]\label{lem:sw}
+$\mathrm{swap}_K(R)\in\Omega_J$ and $\Gamma_{c,c'}(\mathrm{swap}_KR)=\Gamma_{c,c'}(R)$. Swaps
+of different components commute and are involutions. The two ends of a path component lie in
+different columns: each end occurs in exactly one of $c,c'$, and not both in the same.
+\end{lemma}
+\begin{proof}
+Rows remain permutations. In the new column $c$ the symbols from rows of $K$ are distinct
+(they were in column $c'$), and so are the symbols from the other rows. If $x=R[r,c']$ with
+$e_r\in K$ equalled $R[r',c]$ with $e_{r'}\notin K$, then $x$ would lie on $e_r$ and $e_{r'}$,
+so $e_{r'}\in K$. The same holds for $c'$. No cell $(i,i)$ with $i<J$ lies in the columns
+$c,c'$. The multiset of edges is unchanged. For the last claim let $x_0,\dots,x_\ell$ be a
+path with edges $e_{r_1},\dots,e_{r_\ell}$. Each interior $x_i$ occurs once in each column.
+If $x_0$ is in column $c$ (in row $r_1$), then $x_1$ is in $c'$ in row $r_1$, hence in $c$ in
+row $r_2$, and so on; $x_\ell$ is in column $c'$.
+\end{proof}
+
+Write $x\sim y$ in $\Gamma_{c,c'}$ if $x\ne y$ are the two ends of one path. The fibres of
+the map $R\mapsto(\Gamma_{c,c'}(R)$, all cells outside the columns $c,c')$ are called
+\emph{orbits}; by Lemma~\ref{lem:sw} the group $(\mathbb Z/2)^{\#\text{components}}$ acts
+freely and transitively on each orbit, so conditionally on the orbit the orientations of the
+components are independent fair coins.
+
+\emph{Symbol version.} Exchanging the roles of columns and symbols (pass to the array
+$R^{T}[r,s]=$ the column of $s$ in row $r$; this exchanges the two coordinates of the cells
+$(i,i)$) gives the same for two symbols $h\ne h''$ free for $J$:
+$\Gamma^{\sym}_{h,h''}(R)$ is the multigraph on the columns with one edge
+$\{\mathrm{col}_r(h),\mathrm{col}_r(h'')\}$ for each row in which both occur (and a half-edge
+otherwise; a column is an end if it contains exactly one of $h,h''$), and the swap of a
+component exchanges the symbols $h,h''$ in its rows. This switch moves cells in arbitrary
+columns, matched or not, because no forbidden cell carries $h$ or $h''$. Likewise the column
+switch moves arbitrary symbols.
+
+\begin{lemma}[orbit computation]\label{lem:O}
+Let $c\ne c'$ be free columns, $g\ne y$ symbols, and $Z_0$ an event invariant under all swaps
+of components of $\Gamma_{c,c'}$. Then
+\[\PP_J(Z_0\cap U_{c'g}\cap U_{cy})-\PP_J(Z_0\cap U_{cg}\cap U_{cy})
+=\tfrac12\,\PP_J(Z_0\cap\{g\sim y\text{ in }\Gamma_{c,c'}\}).\]
+\end{lemma}
+\begin{proof}
+Condition on the orbit; $Z_0$ is a union of orbits. If $\deg g\in\{0,2\}$ then
+$U_{cg}=U_{c'g}$ on the orbit. If $\deg y=0$ both events are empty. If $\deg y=2$ then
+$U_{cy}$ holds and $U_{cg},U_{c'g}$ have the same conditional probability. If
+$\deg g=\deg y=1$ and they lie in different components, the four placements have probability
+$\frac14$ each. If $g\sim y$ they lie in different columns: $U_{c'g}\cap U_{cy}$ has
+conditional probability $\frac12$ and $U_{cg}\cap U_{cy}$ is impossible. Vertices of degree
+$1$ are ends, so there is no other case.
+\end{proof}
+
+\begin{lemma}[a free against a matched vertex]\label{lem:C}
+Let $1\le J\le n-1$, $x=y=J-1$ (the last matched pair), $f$ a column free for $J$, $\pi$ the
+transposition $(x\,f)$ of columns, and $Z\subset\Omega_{J-1}$ any event; write $\PP_J(Z)$ for
+$\PP_J(Z\cap\Omega_J)$. Put $1-a_{J-1}=\PP_{J-1}(\neg U_{xy})=N_J/N_{J-1}$.
+\begin{enumerate}
+\item $\PP_J(\pi Z)-\PP_J(Z)=\big[\PP_{J-1}(Z\cap U_{xy})-\PP_{J-1}(Z\cap U_{fy})\big]/(1-a_{J-1})$.
+\item If $Z=Z_0\cap U_{xg}$ with $g\ne y$ and $Z_0$ invariant under the swaps of
+$\Gamma_{x,f}$, the bracket equals $-\frac12\PP_{J-1}(Z_0\cap\{g\sim y\text{ in }\Gamma_{x,f}\})$.
+\item Let $\psi(R)$ be the swap of the path of $y$ in $\Gamma_{x,f}(R)$, defined when
+$\deg y=1$. If $B$ is a $\psi$-invariant event with $1_Z(\psi R)=1_Z(R)$ for all
+$R\in(U_{xy}\,\triangle\,U_{fy})\setminus B$, then $|\text{bracket}|\le\PP_{J-1}(Z\cap B)$.
+\end{enumerate}
+Symbol version: for a symbol $g$ free for $J$ and the transposition $\pi'=(y\,g)$ of symbols,
+$\PP_J(\pi'Z)-\PP_J(Z)=[\PP_{J-1}(Z\cap U_{xy})-\PP_{J-1}(Z\cap U_{xg})]/(1-a_{J-1})$, and
+(2), (3) hold with $\Gamma^{\sym}_{y,g}$ and the path of the column $x$.
+\end{lemma}
+\begin{proof}
+(1) $\Omega_J=\Omega_{J-1}\setminus U_{xy}$, so $\PP_J(Z)=\PP_{J-1}(Z\setminus U_{xy})/(1-a_{J-1})$.
+The columns $x,f$ are free for $J-1$, so $\PP_{J-1}(\pi Z)=\PP_{J-1}(Z)$ and
+$\PP_{J-1}(\pi Z\cap U_{xy})=\PP_{J-1}(\pi(Z\cap U_{fy}))=\PP_{J-1}(Z\cap U_{fy})$. Subtract.
+(2) is Lemma~\ref{lem:O} with $(c,c')=(x,f)$ under $\PP_{J-1}$.
+(3) Put $A=U_{xy}\setminus U_{fy}$ and $A'=U_{fy}\setminus U_{xy}$. On $A\cup A'$, $\deg y=1$,
+and $\psi$ is a measure-preserving involution with $\psi(A)=A'$. So the bracket is
+$\PP(Z\cap A)-\PP(Z\cap A')=\PP(\psi Z\cap A')-\PP(Z\cap A')$, and
+$(\psi Z\,\triangle\,Z)\cap A'\subset B$. Hence
+$|\text{bracket}|\le\PP(\psi Z\cap A'\cap B)+\PP(Z\cap A'\cap B)
+=\PP(Z\cap A\cap B)+\PP(Z\cap A'\cap B)\le\PP(Z\cap B)$.
+\end{proof}
+
+\section{The exact identities}\label{sec:ident}
+
+All quantities below are $\PP_J$-probabilities; by symmetry each is independent of the choice
+of the named vertices. The range of $J$ for which each is defined is in brackets.
+\begin{itemize}
+\item $a_J=\PP_J(U_{cs})$ for $c,s$ free $[0,n-1]$; $b_J=\PP_J(U_{xs})$ for $x$ matched,
+$s$ free $[1,n-1]$.
+\item For free columns $c\ne c'$ and a free symbol $s$ let $E_g=\{s\sim g\text{ in }\Gamma_{c,c'}\}$.
+$\tau_J=\PP_J(E_h)$ for $h\ne s$ free $[0,n-2]$; $\tau^M_J=\PP_J(E_y)$ for $y$ matched
+$[1,n-2]$; $q_J=\PP_J(\deg_{\Gamma_{c,c'}}s=1)$ $[0,n-2]$.
+\item $P^F_J=\PP_J(U_{cs}\cap U_{c's})$ $[0,n-2]$; $P^M_J=\PP_J(U_{cs}\cap U_{xs})$ for $x$
+matched $[1,n-1]$.
+\end{itemize}
+
+\begin{lemma}\label{lem:1}
+$N_{J+1}/N_J=1-a_J$ for $0\le J\le n-1$. Hence
+$L(m+1,n)/L(m,n)=n!\prod_{J=0}^{n-1}(1-a_J)$.
+\end{lemma}
+\begin{proof}$\Omega_{J+1}=\Omega_J\setminus U_{JJ}$, and \eqref{eq:ends}.\end{proof}
+
+\begin{lemma}\label{lem:2}
+For $1\le J\le n-1$: $b_J-a_J=\dfrac{\tau_{J-1}}{2(1-a_{J-1})}$ and
+\[a_J=\frac mn-\frac Jn\cdot\frac{\tau_{J-1}}{2(1-a_{J-1})}.\]
+In particular $a_J\le m/n$ and $1/(1-a_J)\le\lambda$ for all $J$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:C}(1),(2) with $Z=U_{xs}$, $Z_0=\Omega_{J-1}$, $g=s$ free, $f$ free:
+$a_J-b_J=-\frac12\PP_{J-1}(s\sim y\text{ in }\Gamma_{x,f})/(1-a_{J-1})$, and under
+$\PP_{J-1}$ the vertices $x,f,s,y$ are free, so the probability is $\tau_{J-1}$. A free
+symbol occurs in exactly $m$ columns, so $(n-J)a_J+Jb_J=m$.
+\end{proof}
+
+\begin{lemma}[sum rules]\label{lem:3}
+For $0\le J\le n-2$:
+(i) $(n-J-1)\tau_J+J\tau^M_J=q_J=2(a_J-P^F_J)\le1$;
+(ii) $(n-J-1)P^F_J+JP^M_J=(m-1)a_J$.
+\end{lemma}
+\begin{proof}
+(i) $\sum_{g\ne s}1_{E_g}=1[\deg s=1]$, and
+$q_J=\PP(U_{cs})+\PP(U_{c's})-2\PP(U_{cs}\cap U_{c's})$. (ii) On $U_{cs}$ the symbol $s$
+occurs in $m-1$ other columns.
+\end{proof}
+
+\begin{lemma}\label{lem:4}
+For $0\le K\le n-3$ let $u_K=\PP_K(E_h\cap U_{c''s})$ with $c,c',c''$ free columns and $s,h$
+free symbols. For $1\le J\le n-2$,
+\[\theta_J:=P^M_J-P^F_J=\frac{u_{J-1}}{2(1-a_{J-1})}\in\Big[0,\frac{\tau_{J-1}}{2(1-a_{J-1})}\Big].\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:C}(1),(2) with $Z=U_{cs}\cap U_{xs}$, $Z_0=U_{cs}$ ($c\notin\{x,f\}$), $g=s$:
+$P^F_J-P^M_J=-\frac12\PP_{J-1}(U_{cs}\cap\{s\sim y\text{ in }\Gamma_{x,f}\})/(1-a_{J-1})$;
+rename by symmetry.
+\end{proof}
+
+\section{A free against a matched partner}\label{sec:two}
+
+Under $\PP_K$, $K\le n-3$, fix free columns $c,c',c''$ and free symbols $s,h,h''$. For a
+column $v\notin\{c,c'\}$ let
+\[C(v)=\{v\text{ is an end of a path of }\Gamma^{\sym}_{h,h''}\text{ and this path contains }c\text{ or }c'\},\]
+$\sigma_K=\PP_K(E_h\cap C(c''))$, $\sigma^M_K=\PP_K(E_h\cap C(x))$ for $x$ matched ($K\ge1$),
+\[D_K(v)=\PP_K(E_h\cap U_{vh''})-\PP_K(E_h\cap U_{vh}),\qquad D_K=D_K(c''),\quad D^M_K=D_K(x).\]
+
+\begin{lemma}\label{lem:5}
+(i) $(\tau^M_J-\tau_J)(1-a_{J-1})=D_{J-1}$ for $1\le J\le n-2$.
+(ii) $|D_K(v)|\le\PP_K(E_h\cap C(v))$ for every $v\notin\{c,c'\}$; in particular
+$|D_K|\le\sigma_K$ for $0\le K\le n-3$.
+(iii) $\sigma_K\le4\tau_K/(n-K-2)$ for $0\le K\le n-3$.
+\end{lemma}
+\begin{proof}
+(i) The symbol version of Lemma~\ref{lem:C}(1) with $Z=E_y$, $g=h$:
+$\PP_J(E_h)-\PP_J(E_y)=[\PP_{J-1}(E_y\cap U_{xy})-\PP_{J-1}(E_y\cap U_{xh})]/(1-a_{J-1})$;
+under $\PP_{J-1}$ rename $(x,y,h)\to(c'',h,h'')$.
+(ii) Put $A=U_{vh''}\setminus U_{vh}$, $A'=U_{vh}\setminus U_{vh''}$, and on $A\cup A'$ let
+$\varphi_v$ be the swap of the path of $v$ in $\Gamma^{\sym}_{h,h''}$. As in
+Lemma~\ref{lem:C}(3), $D(v)=\PP(\varphi_vE_h\cap A')-\PP(E_h\cap A')$. If the path contains
+neither $c$ nor $c'$, the columns $c,c'$ are untouched and $1_{E_h}\circ\varphi_v=1_{E_h}$.
+(iii) Lemma~\ref{lem:X} for the $n-K-2$ free columns other than $c,c'$, with $Z=E_h$: at
+most $4$ columns are ends of the at most $2$ paths through $c$ and $c'$.
+\end{proof}
+
+\begin{lemma}\label{lem:6}
+(i) $(n-K-2)\sigma_K+K\sigma^M_K\le4\tau_K$ for $0\le K\le n-3$.
+(ii) $|\sigma_K-\sigma^M_K|\le4\lambda\,\sigma_{K-1}/(n-K-2)$ for $1\le K\le n-3$.
+\end{lemma}
+\begin{proof}
+(i) As in Lemma~\ref{lem:5}(iii), summing over all columns other than $c,c'$.
+(ii) Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=E_h\cap C(x)$, $f=c''$, so that
+$\pi Z=E_h\cap C(c'')$. The switch $\psi$ of the path $\Pi$ of $y$ in $\Gamma_{x,c''}$ changes
+only cells in the columns $x,c''$, so $E_h$ is unaffected, and it moves only symbols that are
+vertices of $\Pi$. If neither $h$ nor $h''$ is a vertex of $\Pi$, the positions of $h$ and
+$h''$ in all rows are unchanged, hence so are $\Gamma^{\sym}_{h,h''}$ and $C(x)$. So
+$B=\{\deg_{\Gamma_{x,c''}}y=1$ and the path of $y$ contains $h$ or $h''\}$ can be used; it is
+$\psi$-invariant. By Lemma~\ref{lem:X} under $\PP_{K-1}$ for the $n-K-2$ symbols free for
+$K-1$ other than $s,h,h''$ (the event $Z$ does not involve $y$; at most $4$ symbols are ends
+of the paths through $h$ and $h''$), $\PP_{K-1}(Z\cap B)\le4\sigma_{K-1}/(n-K-2)$, and
+$1/(1-a_{K-1})\le\lambda$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:row}}\label{sec:first}
+
+In this section $n\ge20$ and $1\le m\le n-1$ (for $m=0$ the ratio is $n!$), and we prove the
+bound $10\lambda^4e^{8\lambda}/n$; see Remark~\ref{rem:const}.
+
+\paragraph{Step 1: $\tau_J\le e^{4\lambda}/(n-1)$ for $0\le J\le n-2$.}
+By Lemma~\ref{lem:3}(i), $(n-1)\tau_J=q_J-J(\tau^M_J-\tau_J)$. For $J\ge1$, by
+Lemma~\ref{lem:5} (with $K=J-1$) and Lemma~\ref{lem:2},
+$|\tau^M_J-\tau_J|\le\lambda\sigma_{J-1}\le4\lambda\tau_{J-1}/(n-J-1)$. So
+\[\tau_J\le\frac1{n-1}+\frac{4\lambda}{n-J-1}\,\tau_{J-1},\qquad\tau_0\le\frac1{n-1}.\]
+Unrolling, with $i=n-J-1\ge1$,
+\[\tau_J\le\frac1{n-1}\sum_{k\ge0}\prod_{l=0}^{k-1}\frac{4\lambda}{i+l}
+\le\frac1{n-1}\sum_{k\ge0}\frac{(4\lambda)^k}{k!}=\frac{e^{4\lambda}}{n-1}.\]
+This treats the last $O(\lambda)$ values of $J$, where $4\lambda/(n-J-1)>1$, together with
+the others.
+
+\paragraph{Step 2: $\sigma_K\le4e^{8\lambda}/((n-1)(n-2))$ for $0\le K\le n-3$.}
+By Lemma~\ref{lem:6}, $(n-2)\sigma_K\le4\tau_K+K|\sigma_K-\sigma^M_K|\le
+4\tau_K+4\lambda K\sigma_{K-1}/(n-K-2)$, so
+$\sigma_K\le\frac{4e^{4\lambda}}{(n-1)(n-2)}+\frac{4\lambda}{n-K-2}\sigma_{K-1}$; unroll as
+in Step~1.
+
+\paragraph{Step 3: the link probability.}
+For $1\le J\le n-2$ we have $|\tau^M_J-\tau_J|\le\lambda\sigma_{J-1}\le
+4\lambda e^{8\lambda}/((n-1)(n-2))$ and, by Lemma~\ref{lem:4},
+$0\le\theta_J\le\lambda e^{4\lambda}/(2(n-1))$; for $1\le J\le n-1$, by Lemma~\ref{lem:2},
+$0\le\delta_J:=\alpha-a_J\le\lambda e^{4\lambda}/(2(n-1))$. By Lemma~\ref{lem:3},
+$q_J=2a_Jd/(n-1)+2J\theta_J/(n-1)$, so
+\[\tau_J=\frac{2a_Jd}{(n-1)^2}+\frac{2J\theta_J}{(n-1)^2}-\frac{J(\tau^M_J-\tau_J)}{n-1},
+\qquad\Big|\tau_J-\frac{2\alpha(1-\alpha)}n\Big|\le\frac{8\lambda e^{8\lambda}}{(n-2)^2}
+\quad(0\le J\le n-2).\]
+
+\paragraph{Step 4: summation.}
+$1-a_{J-1}=\frac dn(1+\lambda\delta_{J-1})$, so by Lemma~\ref{lem:2}
+\begin{equation}\label{eq:delta}
+\lambda\delta_J=\frac Jn\cdot\frac{\lambda^2\tau_{J-1}}{2(1+\lambda\delta_{J-1})},
+\end{equation}
+and $\lambda^2\alpha(1-\alpha)/n=\rho/n$. Hence, for $1\le J\le n-1$,
+$|\lambda\delta_J-J\rho/n^2|\le(4\lambda^3+\lambda^4/4)e^{8\lambda}/(n-2)^2\le
+5\lambda^4e^{8\lambda}/(n-2)^2$; the two terms come from the error of $\tau_{J-1}$ and from
+the factor $1/(1+\lambda\delta_{J-1})$. Also
+$|\ln(1+\lambda\delta_J)-\lambda\delta_J|\le(\lambda\delta_J)^2/2\le
+\lambda^4e^{8\lambda}/(8(n-1)^2)$. So
+$|\ln(1-a_J)-\ln(d/n)-J\rho/n^2|\le6\lambda^4e^{8\lambda}/(n-2)^2$, and since
+$\sum_{J<n}J\rho/n^2=\rho/2-\rho/(2n)$,
+\[\Big|\sum_{J=0}^{n-1}\ln(1-a_J)-n\ln\frac dn-\frac\rho2\Big|\le
+\frac{6\lambda^4e^{8\lambda}n}{(n-2)^2}+\frac\lambda{2n}\le\frac{10\lambda^4e^{8\lambda}}n.\]
+With Lemma~\ref{lem:1} this is Theorem~\ref{thm:row} in the form of
+Remark~\ref{rem:const}. \qed
+
+\paragraph{Proof of Theorem~\ref{thm:dense}.}
+$\GM(m+1,n)/\GM(m,n)=n!\,(d/n)^n\,(d/(d-1))^{n/2}e^{-1/2}$, and
+$\frac1d\le\ln\frac d{d-1}\le\frac1{d-1}$, so the logarithm of this ratio differs from
+$\ln(n!(d/n)^n)+\frac m{2d}$ by at most $\frac n2\big(\frac1{d-1}-\frac1d\big)$. Sum
+Theorem~\ref{thm:row} over $m<k$. Each error is at most the error at $m=k$, so the errors add
+up to at most $\frac k{n-1}\cdot8\lambda^4e^{4\lambda}\le8\lambda^4e^{4\lambda}$ with
+$\lambda=n/(n-k)$. The other terms telescope to at most
+$\frac n2\big(\frac1{n-k}-\frac1n\big)\le\frac\lambda2\le\lambda^4e^{4\lambda}$. \qed
+
+\section{Second order: proof of Theorems~\ref{thm:row2} and~\ref{thm:closed}}\label{sec:second}
+
+Fix $\eta>0$ and let $d\ge\eta n$; the constants in $O(\cdot)$ depend on $\eta$ only. From
+Section~\ref{sec:first}, uniformly in $J$ and $K$:
+$\tau_J=2\alpha(1-\alpha)/n+O(n^{-2})$, $a_J=\alpha-J\alpha/n^2+O(n^{-2})$,
+$\sigma_K=O(n^{-2})$. Three more quantities are needed. Under $\PP_K$, $K\le n-3$, with
+$c,c',c''$ free columns and $s,h,h''$ free symbols as before, let
+\[u_K=\PP_K(E_h\cap U_{c''s}),\qquad v_K=\PP_K(E_h\cap U_{ch''}),\]
+and $D_K$, $D^M_K$ as in Section~\ref{sec:two}.
+
+\begin{lemma}\label{lem:7}
+For $0\le K\le n-3$: $u_K=\dfrac{(m-1)\tau_K}{n-2}+\vartheta_K$ with
+$|\vartheta_K|\le\dfrac{\lambda\tau_{K-1}}{2(n-K-1)}$ and $\vartheta_0=0$.
+\end{lemma}
+\begin{proof}
+On $E_h$ the symbol $s$ lies in exactly one of $c,c'$, so
+$\sum_{v\notin\{c,c'\}}1_{U_{vs}}=m-1$ and $(n-K-2)u_K+Ku^M_K=(m-1)\tau_K$ with
+$u^M_K=\PP_K(E_h\cap U_{xs})$, $x$ matched. By Lemma~\ref{lem:C}(1),(2) with $J=K$,
+$Z=E_h\cap U_{xs}$, $Z_0=E_h$ (invariant, since $x,c''\notin\{c,c'\}$), $g=s$, $f=c''$:
+$u_K-u^M_K=-\frac12\PP_{K-1}(E_h\cap\{s\sim y\text{ in }\Gamma_{x,c''}\})/(1-a_{K-1})$. By
+Lemma~\ref{lem:X} under $\PP_{K-1}$ over the $n-K-1$ symbols free for $K-1$ other than $s,h$
+(and $\sum_y1[s\sim y]\le1$) this probability is at most $\tau_{K-1}/(n-K-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:8}
+For $0\le K\le n-3$: $v_K=\dfrac{(m-1)\tau_K}{n-2}+\vartheta'_K$ with
+$|\vartheta'_K|\le\dfrac{4\lambda\tau_{K-1}}{n-K-1}$.
+\end{lemma}
+\begin{proof}
+On $E_h$ the column $c$ contains exactly one of $s,h$, so
+$\sum_{g\notin\{s,h\}}1_{U_{cg}}=m-1$ and $(n-K-2)v_K+Kv^M_K=(m-1)\tau_K$ with
+$v^M_K=\PP_K(E_h\cap U_{cy})$, $y$ matched. Use the symbol version of
+Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=E_h\cap U_{cy}$, $g=h''$, so that
+$\pi'Z=E_h\cap U_{ch''}$. Switching the path of the column $x$ in $\Gamma^{\sym}_{y,h''}$
+leaves the columns $c,c'$, hence $Z$, untouched unless the path contains $c$ or $c'$. Take
+$B=\{x$ is an end of a path of $\Gamma^{\sym}_{y,h''}$ through $c$ or $c'\}$. By
+Lemma~\ref{lem:X} over the $n-K-1$ columns free for $K-1$ other than $c,c'$ (at most $4$
+ends), $\PP_{K-1}(Z\cap B)\le4\tau_{K-1}/(n-K-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:9}
+For $0\le K\le n-3$: (i) $(n-K-2)D_K+KD^M_K=\tau_K-2v_K$; (ii) for $K\ge1$,
+$|D_K-D^M_K|\le8\lambda\sigma_{K-1}/(n-K-2)$.
+\end{lemma}
+\begin{proof}
+(i) On $E_h$,
+$\sum_{v\notin\{c,c'\}}(1_{U_{vh''}}-1_{U_{vh}})=(m-\deg_{\Gamma_{c,c'}}h'')-(m-1)$, and
+$\PP_K(E_h\cap U_{ch''})=\PP_K(E_h\cap U_{c'h''})$ by the transposition $(c\,c')$ of columns,
+which preserves $E_h$.
+
+(ii) For $v\notin\{c,c'\}$, by the proof of Lemma~\ref{lem:5}(ii), with
+$A'_v=U_{vh}\setminus U_{vh''}$ and $\varphi_v$ the path switch,
+\[D_K(v)=\PP_K(Z^+(v))-\PP_K(Z^-(v)),\qquad
+\begin{aligned}Z^+(v)&=\{R\in A'_v:\varphi_vR\in E_h,\ R\notin E_h\},\\
+Z^-(v)&=\{R\in A'_v:R\in E_h,\ \varphi_vR\notin E_h\}.\end{aligned}\]
+Both events force the path of $v$ to contain $c$ or $c'$; $Z^-(v)\subset E_h\cap C(v)$ and
+$\varphi_v(Z^+(v))\subset E_h\cap C(v)$, so $\PP_K(Z^\pm(v))\le\PP_K(E_h\cap C(v))$.
+
+Apply Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=Z^\pm(x)$, $f=c''$; then
+$\pi Z^\pm(x)=Z^\pm(c'')$, because $\pi$ fixes $E_h$ and conjugates $\varphi_x$ into
+$\varphi_{c''}$. Let $\psi$ be the switch of the path $\Pi$ of $y$ in $\Gamma_{x,c''}$ and
+$B=\{\deg_{\Gamma_{x,c''}}y=1$ and $\Pi$ contains $h$ or $h''\}$, which is $\psi$-invariant.
+\emph{Claim:} if $h,h''\notin\Pi$ then $1_{Z^\pm(x)}(\psi R)=1_{Z^\pm(x)}(R)$. Indeed $\psi$
+changes only cells in the columns $x,c''$ in the rows of $\Pi$, and these cells carry symbols
+of $\Pi$, so not $h$ or $h''$. Hence (a) the positions of $h,h''$ are the same in $R$ and
+$\psi R$, so $A'_x$ and the graph $\Gamma^{\sym}_{h,h''}$ with its path of $x$ are the same;
+(b) the columns $c,c'$ are the same, so $1_{E_h}(\psi R)=1_{E_h}(R)$; (c) by (a), $\varphi_x$ exchanges $h$ and $h''$ in the same rows of $R$ and of $\psi R$,
+and by (b) these two rectangles agree in the columns $c,c'$; so $\varphi_x\psi R$ and
+$\varphi_xR$ agree in the columns $c,c'$, and
+$1_{E_h}(\varphi_x\psi R)=1_{E_h}(\varphi_xR)$.
+With (a) and (b) this proves the claim.
+
+By Lemma~\ref{lem:C}(3) and Lemma~\ref{lem:X} under $\PP_{K-1}$ (the $n-K-2$ symbols free for
+$K-1$ other than $s,h,h''$; at most $4$ ends; $Z^\pm(x)$ does not involve $y$),
+\[|\PP_K(Z^\pm(c''))-\PP_K(Z^\pm(x))|\le\lambda\cdot\frac{4\,\PP_{K-1}(Z^\pm(x))}{n-K-2}
+\le\frac{4\lambda\sigma_{K-1}}{n-K-2},\]
+since $x$ is free for $K-1$ and so $\PP_{K-1}(Z^\pm(x))\le\PP_{K-1}(E_h\cap C(x))=\sigma_{K-1}$.
+Add the two signs.
+\end{proof}
+
+\begin{remark}
+In step (c) no commutation of the two switches is needed: it suffices that $\psi$ leaves the
+two link columns and the positions of the two symbols $h,h''$ unchanged. This is how the step
+is formalized.
+\end{remark}
+
+\paragraph{Assembly.} Write $x=J/n$ and
+$\varepsilon_J=n^{-3}+n^{-2}/\max(1,n-J-1)$, so that
+$\sum_J\varepsilon_J=O(\ln n/n^2)$.
+\begin{itemize}
+\item By Lemmas~\ref{lem:4} and~\ref{lem:7}, for $1\le J\le n-2$:
+$\theta_J=u_{J-1}/(2(1-a_{J-1}))=\alpha^2/n+O(n^{-2})+O(1/(n(n-J)))$.
+\item By Lemma~\ref{lem:3}, for $0\le J\le n-2$:
+$q_J=\frac{2a_Jd}{n-1}+\frac{2J\theta_J}{n-1}
+=2\alpha(1-\alpha)\big(1+\frac1n\big)-\frac{2x\alpha(1-2\alpha)}n+O(n\varepsilon_J)$.
+\item By Lemmas~\ref{lem:8},~\ref{lem:9} and Step~2:
+$(n-2)D_K=\tau_K-2v_K+K(D_K-D^M_K)=\tau_K(1-2\alpha)+O(1/(n(n-K-1)))+O(n^{-2})$, so
+$D_K=2\alpha(1-\alpha)(1-2\alpha)/n^2+O(\varepsilon_{K+1})$, and by Lemma~\ref{lem:5}(i),
+for $1\le J\le n-2$,
+$\tau^M_J-\tau_J=D_{J-1}/(1-a_{J-1})=2\alpha(1-2\alpha)/n^2+O(\varepsilon_J)$.
+\item Hence, for $0\le J\le n-2$,
+\[\tau_J=\frac{q_J-J(\tau^M_J-\tau_J)}{n-1}
+=\frac{2\alpha(1-\alpha)}n\Big[1+\frac2n-\frac{2x(1-2\alpha)}{(1-\alpha)n}\Big]+O(\varepsilon_J).\]
+\item Lemma~\ref{lem:2} with
+$1-a_{J-1}=(1-\alpha)\big(1+\frac{x\alpha}{(1-\alpha)n}+O(n^{-2})\big)$ gives, for
+$1\le J\le n-1$,
+\[\delta_J=\alpha-a_J=\frac{x\alpha}n+\frac{x\alpha}{n^2}\Big[2-\frac{x(2-3\alpha)}{1-\alpha}\Big]
++O(\varepsilon_{J-1}).\]
+\item $\ln(1-a_J)=\ln(1-\alpha)+\lambda\delta_J-(\lambda\delta_J)^2/2+O(n^{-3})
+=\ln\frac dn+\frac{x\rho}n+\frac{x\rho}{n^2}\Big[2-\frac{x(2-3\alpha)}{1-\alpha}\Big]
+-\frac{x^2\rho^2}{2n^2}+O(\varepsilon_{J-1})$.
+\item Sum over $0\le J\le n-1$, with $\sum x=\frac n2-\frac12$ and $\sum x^2=\frac n3+O(1)$:
+\begin{align*}\sum_{J<n}\ln(1-a_J)&=n\ln\frac dn+\frac\rho2+\frac\rho n\Big[-\frac12+1-
+\frac{2-3\alpha}{3(1-\alpha)}-\frac\rho6\Big]+O\Big(\frac{\ln n}{n^2}\Big)\\
+&=n\ln\frac dn+\frac\rho2+\frac{c_2(\alpha)}n+O\Big(\frac{\ln n}{n^2}\Big),\end{align*}
+with $c_2(\alpha)=\frac{\rho(2\alpha-1)}{6(1-\alpha)}=\frac{\alpha(2\alpha-1)}{6(1-\alpha)^2}$.
+\end{itemize}
+On the other side, $d^{2n}\frac{(dn-n)!}{(dn)!}=\big(\frac dn\big)^n\prod_{i<n}\big(1-\frac i{dn}\big)^{-1}$,
+whose logarithm is $n\ln\frac dn+\frac{n-1}{2d}+\frac1{6(1-\alpha)^2n}+O(n^{-2})$; adding
+$-\frac12+\frac1{3n}$ gives
+$n\ln\frac dn+\frac\rho2+\big[-\frac1{2(1-\alpha)}+\frac1{6(1-\alpha)^2}+\frac13\big]\frac1n
+=n\ln\frac dn+\frac\rho2+\frac{c_2(\alpha)}n$. With Lemma~\ref{lem:1} this proves
+Theorem~\ref{thm:row2} with error $O_\eta(\ln n/n^2)$. The product of $F(n,m)$ over $m<k$
+telescopes to the closed form and the errors add up to $O_\eta(k\ln n/n^2)$, which is
+Theorem~\ref{thm:closed}. \qed
+
+\section{The Lean formalization}\label{sec:lean}
+
+The proof is formalized in Lean~4 with Mathlib, in the directory
+\texttt{lean/LatinAsymptotics/Switching/} of the repository
+\url{https://github.com/MrMineev/latin-squares-asymptotics} (47 modules, no \texttt{sorry}).
+The statements are in \texttt{lean/MainResults.lean}, for the count \texttt{Erdos725.L} of
+the Formal Conjectures library, and each depends only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{center}\footnotesize\begin{tabular}{ll}\toprule
+this note & Lean\\\midrule
+Theorem~\ref{thm:row} & \texttt{MainResults.latinRectangle\_rowRatio}\\
+Theorem~\ref{thm:dense} & \texttt{MainResults.latinRectangle\_dense}\\
+Theorem~\ref{thm:closed} & \texttt{MainResults.latinRectangle\_closedForm}\\
+Theorem~\ref{thm:row2} & \texttt{Switching.log\_row\_ratio2} (\texttt{Row2.lean})\\
+\eqref{eq:ends}, Lemma~\ref{lem:1} & \texttt{card\_Om\_zero}, \texttt{factorial\_mul\_card\_Om} (\texttt{Basic}, \texttt{Append})\\
+symmetries, switches & \texttt{Symm}, \texttt{Transport}, \texttt{Swap}, \texttt{Chain}, \texttt{Link}, \texttt{SymSwitch}\\
+Lemma~\ref{lem:O} & \texttt{card\_orbit} (\texttt{Orbit})\\
+Lemmas~\ref{lem:2}--\ref{lem:4} & \texttt{Occupation} (\texttt{cnt\_occ\_recursion}), \texttt{LinkLevel}, \texttt{Rules}, \texttt{Overlap}\\
+Lemmas~\ref{lem:5},~\ref{lem:6} & \texttt{Compare}, \texttt{Touch}, \texttt{TouchCount}, \texttt{TouchLevel}, \texttt{LinkBound}, \texttt{Canon}\\
+Steps 1--3 & \texttt{Unroll}, \texttt{Ratio}, \texttt{TouchRatio}, \texttt{TauApprox}\\
+Step 4 & \texttt{LogSum} (\texttt{sum\_log\_le}), \texttt{RowRatio}, \texttt{Dense}\\
+Lemmas~\ref{lem:7}--\ref{lem:9} & \texttt{LinkOcc}, \texttt{LinkSym}, \texttt{LinkCol}, \texttt{SymLevel}, \texttt{Second}\\
+assembly & \texttt{TauSecond}, \texttt{Second2}, \texttt{LogSum2}--\texttt{LogSum4}, \texttt{RowFactor2}\\
+telescoping & \texttt{prod\_rowFactor} (\texttt{ClosedForm}), \texttt{Closed2}\\\bottomrule
+\end{tabular}\end{center}
+
+The Lean proof differs from the text in these points.
+\begin{itemize}
+\item Rows are permutations, events are counted as integers, and every identity of
+Sections~\ref{sec:ident}--\ref{sec:second} is an identity or inequality between integers,
+e.g.\ Lemma~\ref{lem:2} reads
+$n\cdot\#_{J+1}\{U_{fs}\}+(J+1)\cdot\#_J\{\text{link}\}=m\,N_{J+1}$.
+\item Links are directed (Remark~\ref{rem:const}). The symmetry between the two columns of a
+link used in Lemma~\ref{lem:9}(i) is then not available; the sum rule has one more term,
+which is handled by a second copy of Lemma~\ref{lem:8}.
+\item The error terms are explicit. The link probability satisfies
+$\big|n(n-1)^2\tau_J-m(n-m)+\frac{2Jm(n-2m)}{(n-1)^2}\big|\,(n-J-1)\le200\lambda^3e^{4\lambda}n$
+(in the directed normalization), and the factor $1/(n-J-1)$ summed over $J$ gives the
+$\ln n$.
+\end{itemize}
+The written proof was also checked by complete enumeration: every identity and inequality of
+Sections~\ref{sec:ident}--\ref{sec:second} holds for all admissible $J$ for
+$(n,m)=(4,2),(5,2),(5,3),(5,4),(6,2),(6,3),(6,4),(7,2),(7,3)$.
+
+\section{What is not proved}
+The constants grow like $e^{8\lambda}$, so the method gives nothing for $n-k=o(n/\ln n)$.
+The factor $\lambda$ enters each time a free vertex is compared with a matched one
+(Lemma~\ref{lem:C}), and the exchangeability bound (Lemma~\ref{lem:X}) has denominator
+$n-J-O(1)$, so the recursions of Steps~1 and~2 are expanding for the last $O(\lambda)$ values
+of $J$. We do not know how to remove this. The formula of Theorem~\ref{thm:closed} at $k=n-1$ agrees
+with the exact values of $L(n,n)=L(n-1,n)$ for $7\le n\le11$ to within $0.002$ in the
+logarithm, and for $n=12,16,20$ it agrees to within $0.01$ with values of $L(k,n)$ estimated
+by sequential importance sampling, for the values of $k$ we sampled (down to $n-k=2$). We
+conjecture that it is asymptotically correct for all $k\le n-1$; for $k=n-1$ this would give
+$L(n,n)\sim e^{5/6-n/2}(n!)^{3n}/(n^2)!$.
+
+\begin{thebibliography}{9}
+\bibitem{EP} T. F. Bloom, Erd\H{o}s Problem \#725, \url{https://www.erdosproblems.com/725}.
+\bibitem{EK} P. Erd\H{o}s, I. Kaplansky, \emph{The asymptotic number of Latin rectangles},
+Amer. J. Math. 68 (1946), 230--236.
+\bibitem{Yam} K. Yamamoto, \emph{On the asymptotic number of Latin rectangles}, Jpn. J. Math.
+21 (1951), 113--119.
+\bibitem{GM} C. D. Godsil, B. D. McKay, \emph{Asymptotic enumeration of Latin rectangles},
+J. Combin. Theory Ser. B 48 (1990), 19--44.
+\bibitem{Li} E. Li, \emph{The Godsil--McKay asymptotic for Latin rectangles in the sublinear
+range of Erd\H{o}s Problem 725}, arXiv:2608.01671 (2026).
+\bibitem{rect} \emph{The number of Latin rectangles: the Godsil--McKay formula for every
+number of rows}, accompanying note (\texttt{writeup/latin\_rectangles.pdf}).
+\end{thebibliography}
+\end{document}
