@@ -6,6 +6,7 @@ import Erdos725Proof.TwoRowCycle
 import Erdos725Proof.TwoRowMasses
 import Erdos725Proof.TwoRowFirst
 import Erdos725Proof.TwoRowLam
+import Erdos725Proof.SwitchPaths
 
 /-!
 # Towards Erdős Problem 725

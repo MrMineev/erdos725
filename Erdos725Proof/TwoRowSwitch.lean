@@ -1,4 +1,4 @@
-import Erdos725Proof.Identities
+import Erdos725Proof.SwitchPaths
 
 /-!
 # Switches of regular bipartite graphs and bounds for switch ratios
@@ -17,10 +17,10 @@ which reads "`Λ_h ≤ Λ`". It needs no division and no positivity of `f`, and 
 `Λ_h` itself is `Erdos725Proof.Lam n h` in `Erdos725Proof/TwoRowLam.lean`, with
 `Lam_le_iff : Lam n h ≤ Λ ↔ SwitchBound n h Λ`.
 
-Main statements:
+The facts that a switch of an `h`-regular graph is `h`-regular and that the reverse switch leads
+back are `Switchable.isRegular`, `Switchable.reverse`, `Switchable.switch_switch` in
+`Erdos725Proof/SwitchPaths.lean`.
 
-* `IsRegular.switch`: a switch of an `h`-regular graph is `h`-regular.
-* `Switchable.switch`, `Switchable.switch_switch`: the reverse switch leads back.
 * `SwitchBound.le_both`: under `SwitchBound n h Λ`, both `f(G') ≤ Λ f(G)` and `f(G) ≤ Λ f(G')`
   for every switch of every graph `G` (for a graph which is not `h`-regular both counts are `0`).
 -/
@@ -36,74 +36,6 @@ variable {n : ℕ}
 theorem mem_switch {G : Graph n} {a b x y : Fin n} {p : Fin n × Fin n} :
     p ∈ switch G a b x y ↔ (p ∈ G ∧ p ≠ (a, x) ∧ p ≠ (b, y)) ∨ p = (a, y) ∨ p = (b, x) := by
   simp only [switch, mem_union, mem_sdiff, mem_insert, mem_singleton, not_or]
-
-/-- The new cells of a switch form a switchable pair of the new graph. -/
-theorem Switchable.switch {G : Graph n} {a b x y : Fin n} (h : Switchable G a b x y) :
-    Switchable (switch G a b x y) a b y x := by
-  obtain ⟨hab, hxy, h1, h2, h3, h4⟩ := h
-  refine ⟨hab, hxy.symm, ?_, ?_, ?_, ?_⟩
-  · exact mem_switch.mpr (Or.inr (Or.inl rfl))
-  · exact mem_switch.mpr (Or.inr (Or.inr rfl))
-  · rw [mem_switch]
-    simp [hab, hxy]
-  · rw [mem_switch]
-    simp [hab.symm, hxy.symm]
-
-/-- Switching back on the new cells gives the original graph. -/
-theorem Switchable.switch_switch {G : Graph n} {a b x y : Fin n} (h : Switchable G a b x y) :
-    Erdos725Proof.switch (Erdos725Proof.switch G a b x y) a b y x = G := by
-  obtain ⟨hab, hxy, h1, h2, h3, h4⟩ := h
-  ext p
-  rw [mem_switch, mem_switch]
-  constructor
-  · rintro (⟨h | h | h, h5, h6⟩ | rfl | rfl)
-    · exact h.1
-    · exact absurd h h5
-    · exact absurd h h6
-    · exact h1
-    · exact h2
-  · intro hp
-    by_cases h5 : p = (a, x)
-    · exact Or.inr (Or.inl h5)
-    by_cases h6 : p = (b, y)
-    · exact Or.inr (Or.inr h6)
-    refine Or.inl ⟨Or.inl ⟨hp, h5, h6⟩, ?_, ?_⟩
-    · rintro rfl; exact h3 hp
-    · rintro rfl; exact h4 hp
-
-private theorem card_filter_switch {G : Graph n} {a b x y : Fin n} (h : Switchable G a b x y)
-    (q : Fin n × Fin n → Prop) [DecidablePred q]
-    (hq : (({(a, x), (b, y)} : Finset (Fin n × Fin n)).filter q).card
-      = (({(a, y), (b, x)} : Finset (Fin n × Fin n)).filter q).card) :
-    ((Erdos725Proof.switch G a b x y).filter q).card = (G.filter q).card := by
-  obtain ⟨hab, hxy, h1, h2, h3, h4⟩ := h
-  have hD : ({(a, x), (b, y)} : Finset (Fin n × Fin n)) ⊆ G := by
-    intro p hp
-    rcases mem_insert.mp hp with rfl | hp
-    · exact h1
-    · rw [mem_singleton.mp hp]; exact h2
-  have hN : Disjoint (G \ {(a, x), (b, y)}) ({(a, y), (b, x)} : Finset (Fin n × Fin n)) := by
-    rw [Finset.disjoint_right]
-    intro p hp hp'
-    rcases mem_insert.mp hp with rfl | hp
-    · exact h3 (mem_sdiff.mp hp').1
-    · rw [mem_singleton.mp hp] at hp'; exact h4 (mem_sdiff.mp hp').1
-  rw [card_filter, card_filter] at hq
-  rw [Erdos725Proof.switch, card_filter, card_filter, sum_union hN, ← sum_sdiff hD, hq]
-
-/-- A switch of an `h`-regular graph is `h`-regular (Definition 2.3). -/
-theorem IsRegular.switch {h : ℕ} {G : Graph n} {a b x y : Fin n} (hG : IsRegular h G)
-    (hs : Switchable G a b x y) : IsRegular h (switch G a b x y) := by
-  have hab := hs.1
-  constructor
-  · intro c
-    rw [← hG.1 c]
-    refine card_filter_switch hs _ ?_
-    rw [card_filter, card_filter, sum_pair (by simp [hab]), sum_pair (by simp [hab])]
-  · intro s
-    rw [← hG.2 s]
-    refine card_filter_switch hs _ ?_
-    rw [card_filter, card_filter, sum_pair (by simp [hab]), sum_pair (by simp [hab]), add_comm]
 
 /-- A graph with an ordered decomposition into `h` perfect matchings is `h`-regular. -/
 theorem isRegular_of_decompCount_ne_zero {h : ℕ} {G : Graph n} (hG : decompCount h G ≠ 0) :
@@ -143,11 +75,11 @@ theorem SwitchBound.le_both {h : ℕ} {Λ : ℝ} (hΛ : SwitchBound n h Λ) {G :
       (decompCount h G : ℝ) ≤ Λ * decompCount h (switch G a b x y) := by
   by_cases hG : IsRegular h G
   · refine ⟨hΛ.2 G hG a b x y hs, ?_⟩
-    have := hΛ.2 _ (hG.switch hs) a b y x hs.switch
+    have := hΛ.2 _ (hs.isRegular hG) a b y x hs.reverse
     rwa [hs.switch_switch] at this
   · have hG' : ¬ IsRegular h (switch G a b x y) := by
       intro h'
-      have := h'.switch hs.switch
+      have := hs.reverse.isRegular h'
       rw [hs.switch_switch] at this
       exact hG this
     rw [decompCount_eq_zero hG, decompCount_eq_zero hG']
