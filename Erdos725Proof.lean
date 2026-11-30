@@ -4,6 +4,7 @@ import Erdos725Proof.DegSeqSwitching
 import Erdos725Proof.Half
 import Erdos725Proof.Identities
 import Erdos725Proof.RatioComparison
+import Erdos725Proof.SwitchPaths
 
 /-!
 # Towards Erdős Problem 725
