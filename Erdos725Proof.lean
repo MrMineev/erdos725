@@ -18,6 +18,7 @@ import Erdos725Proof.SettingIdentities
 import Erdos725Proof.RegAsymp
 import Erdos725Proof.RegPairing
 import Erdos725Proof.RegReal
+import Erdos725Proof.RegSparseInput
 import Erdos725Proof.RegSum
 import Erdos725Proof.RegSwitch
 import Erdos725Proof.RegSwitchCount
