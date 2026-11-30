@@ -384,6 +384,59 @@ theorem rowData_of_bounds (hn : 16000 ≤ n) (hm2 : (n : ℝ) ≤ 2 * m) (hm : m
     unfold betaC
     exact key
 
+/-- **Theorem `thm:Crow`** (one row), at a fixed `(n, m)`, from the Section 8 bounds:
+`|ln L(m+1,n) − ln L(m,n) − ln R(n,m) + 1/2 − 1/(3n)| ≤ 102578·n/(n−m)³`, where
+`R(n,m) = rowFactor n m = n!(n−m)^{2n}((n−m−1)n)!/((n−m)n)!` is the Lean row factor. -/
+theorem thmCrow_at (hn : 16000 ≤ n) (hm2 : (n : ℝ) ≤ 2 * m) (hm : m < n)
+    (hd100 : 100 ≤ (n : ℝ) - m)
+    (hap : ∀ K : ℕ, K ≤ n - 2 →
+      tp m n hn3 K ≤ 2 * ((n : ℝ) - m) / ((n : ℝ) * ((n : ℝ) - 1)) + Real.exp (-(n : ℝ)))
+    (hfour : ∀ K : ℕ, 1 ≤ K → K ≤ n - 3 →
+      |up m n hn3 K - ((m : ℝ) - 1) * tp m n hn3 K / ((n : ℝ) - 2)| ≤
+        lam m n * tp m n hn3 (K - 1) / (2 * nStar n) + errE n ∧
+      |vp m n hn3 K - ((m : ℝ) - 1) * tp m n hn3 K / ((n : ℝ) - 2)| ≤
+        4 * lam m n * tp m n hn3 (K - 1) / nStar n + errE n ∧
+      |vq m n hn3 K - ((m : ℝ) - 1) * tp m n hn3 K / ((n : ℝ) - 2)| ≤
+        4 * lam m n * tp m n hn3 (K - 1) / nStar n + errE n ∧
+      ∀ x : Fin n, x.val < K →
+        |dp m n hn3 K - dpm m n hn3 K x| ≤
+          80 * lam m n * ((n : ℝ) - m) / ((n : ℝ) ^ 2 * nStar n ^ 2) + errE n) :
+    |Real.log (Erdos725.L (m + 1) n : ℝ) - Real.log (Erdos725.L m n : ℝ)
+        - Real.log (rowFactor n m) + 1 / 2 - 1 / (3 * (n : ℝ))|
+      ≤ 102578 * n / ((n : ℝ) - m) ^ 3 := by
+  have h := rowData_of_bounds hn3 hn hm2 hm hd100 hap hfour
+  have hrow := h.row_bound
+  have hmn : (m : ℝ) < n := by exact_mod_cast hm
+  have hd0 : (0 : ℝ) < (n : ℝ) - m := by linarith
+  have hn0 : (0 : ℝ) < n := by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  have hL0 := LatinAsymptotics.rect_L_pos n m hm.le
+  have hL1 := LatinAsymptotics.rect_L_pos n (m + 1) hm
+  have hdiv := Setting.L_succ_div m n (by exact_mod_cast hL0.ne')
+  have hlog : Real.log (Erdos725.L (m + 1) n : ℝ) - Real.log (Erdos725.L m n : ℝ)
+      = Real.log (n.factorial : ℝ) + (n : ℝ) * Real.log (((n : ℝ) - m) / n)
+        + ∑ J ∈ range n, Real.log (rJ m n J) := by
+    rw [← Real.log_div hL1.ne' hL0.ne', hdiv,
+      Real.log_mul (by positivity) (prod_ne_zero_iff.mpr fun J hJ ↦
+        (abar_pos hm (mem_range.mp hJ)).ne'),
+      Real.log_prod fun J hJ ↦ (abar_pos hm (mem_range.mp hJ)).ne']
+    have : ∀ J ∈ range n, Real.log (Setting.abar m n J)
+        = Real.log (((n : ℝ) - m) / n) + Real.log (rJ m n J) := fun J hJ ↦ by
+      rw [abar_eq_r hm J, Real.log_mul (by positivity)
+        (by linarith [rJ_ge_one hn3 hm J (mem_range.mp hJ)])]
+    rw [sum_congr rfl this, sum_add_distrib, sum_const, card_range, nsmul_eq_mul]
+    ring
+  have hrf := log_rowFactor_sum (n := n) (D := n - m) (by omega) (by omega) (by omega)
+  rw [show n - (n - m) = m by omega, Nat.cast_sub hm.le, sum_neg_distrib] at hrf
+  have e : Real.log (Erdos725.L (m + 1) n : ℝ) - Real.log (Erdos725.L m n : ℝ)
+        - Real.log (rowFactor n m) + 1 / 2 - 1 / (3 * (n : ℝ))
+      = ∑ J ∈ range n, Real.log (rJ m n J)
+        + ∑ i ∈ range n, Real.log (1 - (i : ℝ) / (((n : ℝ) - m) * n))
+        + 1 / 2 - 1 / (3 * (n : ℝ)) := by
+    rw [hlog]; linarith
+  rw [e]
+  refine hrow.trans (le_of_eq ?_)
+  norm_num
+
 end inst
 
 end Erdos725Proof.ThmC
