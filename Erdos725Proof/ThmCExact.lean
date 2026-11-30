@@ -246,4 +246,113 @@ theorem tp_zero (hm : m < n) :
   rw [← hA, ← hB, div_eq_div_iff hN (by positivity)]
   linear_combination (n : ℝ) * hT + ((n : ℝ) - m) * hocc'
 
+
+section level0
+
+/-- Level `0` of `cor:four`(ii): `up_0 = (m−1) tp_0/(n−2)`. -/
+theorem up_zero (hm : m < n) :
+    up m n hn3 0 = ((m : ℝ) - 1) * tp m n hn3 0 / ((n : ℝ) - 2) := by
+  classical
+  have t1 : top (two_le hn3) ≠ top' (two_le hn3) := top_ne_top' _
+  have key := sum_cnt_link_col (m := m) 0 (c := top (two_le hn3)) (c' := top' (two_le hn3))
+    (v := top'' hn3) (s := top (two_le hn3)) (h := top' (two_le hn3)) (g := top' (two_le hn3))
+    (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) t1 (top''_ne_top _) (top''_ne_top' _) 0
+    (fun x hx ↦ by omega)
+  have z : cnt (m := m) 0 (fun R : PRect m n ↦ Link R (top (two_le hn3)) (top' (two_le hn3))
+      (top (two_le hn3)) (top' (two_le hn3)) ∧ Occ (top (two_le hn3)) (top' (two_le hn3)) R) = 0 := by
+    rw [cnt_eq, card_eq_zero, filter_eq_empty_iff]
+    exact fun R hR a ↦ a.1.not_occ_right (mem_Om.mp hR).1 a.2
+  have t : cnt (m := m) 0 (fun R : PRect m n ↦ Link R (top (two_le hn3)) (top' (two_le hn3))
+      (top (two_le hn3)) (top' (two_le hn3)) ∧ Occ (top' (two_le hn3)) (top' (two_le hn3)) R)
+      = cT m n hn3 0 :=
+    cnt_congr fun R _ ↦ ⟨fun a ↦ a.1, fun a ↦ ⟨a, a.occ_right⟩⟩
+  rw [z, t] at key
+  have hpos : 0 < (Om m n 0).card := card_Om_pos hm 0 (by omega)
+  have hN : ((Om m n 0).card : ℝ) ≠ 0 := by positivity
+  have hn2 : (n : ℝ) - 2 ≠ 0 := by
+    have : (3 : ℝ) ≤ n := by exact_mod_cast hn3
+    intro e; linarith
+  have h2 : ((n - 0 - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+    rw [show n - 0 - 2 = n - 2 by omega, Nat.cast_sub (by omega)]; push_cast; ring
+  have keyR := congrArg (Nat.cast : ℕ → ℝ) key
+  push_cast at keyR
+  rw [h2] at keyR
+  unfold cT at keyR
+  unfold up tp cardOm cU cT
+  field_simp
+  linear_combination keyR
+
+/-- Level `0` of `cor:four`(iii): `vp_0 = (m−1) tp_0/(n−2)`. -/
+theorem vp_zero (hm : m < n) :
+    vp m n hn3 0 = ((m : ℝ) - 1) * tp m n hn3 0 / ((n : ℝ) - 2) := by
+  have t1 : top (two_le hn3) ≠ top' (two_le hn3) := top_ne_top' _
+  have key := sum_cnt_link_sym (m := m) 0 (c := top (two_le hn3)) (c' := top' (two_le hn3))
+    (s := top (two_le hn3)) (h := top' (two_le hn3)) (g := top'' hn3)
+    (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) t1 (top''_ne_top _) (top''_ne_top' _) 0
+    (fun y hy ↦ by omega)
+  have hpos : 0 < (Om m n 0).card := card_Om_pos hm 0 (by omega)
+  have hN : ((Om m n 0).card : ℝ) ≠ 0 := by positivity
+  have hn2 : (n : ℝ) - 2 ≠ 0 := by
+    have : (3 : ℝ) ≤ n := by exact_mod_cast hn3
+    intro e; linarith
+  have h2 : ((n - 0 - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+    rw [show n - 0 - 2 = n - 2 by omega, Nat.cast_sub (by omega)]; push_cast; ring
+  have keyR := congrArg (Nat.cast : ℕ → ℝ) key
+  push_cast at keyR
+  rw [h2] at keyR
+  unfold vp tp cardOm cV cT
+  field_simp
+  linear_combination keyR
+
+/-- Level `0` of `cor:four`(iii) for the second column: `vq_0 = (m−1) tp_0/(n−2)`. -/
+theorem vq_zero (hm : m < n) :
+    vq m n hn3 0 = ((m : ℝ) - 1) * tp m n hn3 0 / ((n : ℝ) - 2) := by
+  have t1 : top (two_le hn3) ≠ top' (two_le hn3) := top_ne_top' _
+  have key := sum_cnt_link_sym' (m := m) 0 (c := top (two_le hn3)) (c' := top' (two_le hn3))
+    (s := top (two_le hn3)) (h := top' (two_le hn3)) (g := top'' hn3)
+    (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) t1 (top''_ne_top _) (top''_ne_top' _) 0
+    (fun y hy ↦ by omega)
+  have hpos : 0 < (Om m n 0).card := card_Om_pos hm 0 (by omega)
+  have hN : ((Om m n 0).card : ℝ) ≠ 0 := by positivity
+  have hn2 : (n : ℝ) - 2 ≠ 0 := by
+    have : (3 : ℝ) ≤ n := by exact_mod_cast hn3
+    intro e; linarith
+  have h2 : ((n - 0 - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+    rw [show n - 0 - 2 = n - 2 by omega, Nat.cast_sub (by omega)]; push_cast; ring
+  have keyR := congrArg (Nat.cast : ℕ → ℝ) key
+  push_cast at keyR
+  rw [h2] at keyR
+  unfold vq tp cardOm cV' cT
+  field_simp
+  linear_combination keyR
+
+/-- Level `0` of `lem:79(iii)`: `(n−2) dp_0 = tp_0 − vp_0 − vq_0`. -/
+theorem dp_zero (hm : m < n) :
+    ((n : ℝ) - 2) * dp m n hn3 0 = tp m n hn3 0 - vp m n hn3 0 - vq m n hn3 0 := by
+  have t1 : top (two_le hn3) ≠ top' (two_le hn3) := top_ne_top' _
+  have key := sum_cnt_link_diff (m := m) 0 (c := top (two_le hn3)) (c' := top' (two_le hn3))
+    (v := top'' hn3) (s := top (two_le hn3)) (h := top' (two_le hn3)) (h'' := top'' hn3)
+    (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) t1 (top''_ne_top _) (top''_ne_top' _) 0 0
+    (fun x hx ↦ by omega) (fun x hx ↦ by omega)
+  have hpos : 0 < (Om m n 0).card := card_Om_pos hm 0 (by omega)
+  have hN : ((Om m n 0).card : ℝ) ≠ 0 := by positivity
+  have h2 : ((n - 0 - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+    rw [show n - 0 - 2 = n - 2 by omega, Nat.cast_sub (by omega)]; push_cast; ring
+  have keyR := congrArg (Nat.cast : ℕ → ℝ) key
+  push_cast at keyR
+  rw [h2] at keyR
+  have e : ((n : ℝ) - 2) * dp m n hn3 0 - (tp m n hn3 0 - vp m n hn3 0 - vq m n hn3 0)
+      = (((n : ℝ) - 2) * ((cW m n hn3 0 : ℝ) - (cU m n hn3 0 : ℝ))
+          - ((cT m n hn3 0 : ℝ) - (cV m n hn3 0 : ℝ) - (cV' m n hn3 0 : ℝ)))
+        / ((Om m n 0).card : ℝ) := by
+    unfold dp tp vp vq wp up cardOm
+    field_simp
+    try ring
+  rw [← sub_eq_zero, e, div_eq_zero_iff]
+  left
+  unfold cW cU cV cV' cT
+  linarith [keyR]
+
+end level0
+
 end Erdos725Proof.ThmC
