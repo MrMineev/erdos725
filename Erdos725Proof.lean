@@ -53,6 +53,11 @@ import Erdos725Proof.ThmCExact
 import Erdos725Proof.ThmCReal
 import Erdos725Proof.ThmCRow
 import Erdos725Proof.ThmCMain
+import Erdos725Proof.SpectralNumeric
+import Erdos725Proof.SpectralGap
+import Erdos725Proof.SpectralTransfer
+import Erdos725Proof.SpectralMeasure
+import Erdos725Proof.SpectralInv
 
 /-!
 # Towards Erdős Problem 725
