@@ -1,5 +1,6 @@
 import Erdos725Proof.Half
 import Erdos725Proof.Identities
+import Erdos725Proof.SwitchPaths
 import Erdos725Proof.Talagrand
 import Erdos725Proof.TalagrandDistance
 import Erdos725Proof.TalagrandMeasure
