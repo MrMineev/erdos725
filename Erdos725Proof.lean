@@ -1,6 +1,7 @@
 import Erdos725Proof.Half
 import Erdos725Proof.Identities
 import Erdos725Proof.Matchings
+import Erdos725Proof.SwitchPaths
 
 /-!
 # Towards Erdős Problem 725
