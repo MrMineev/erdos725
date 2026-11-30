@@ -22,6 +22,10 @@ import Erdos725Proof.RegSum
 import Erdos725Proof.RegSwitch
 import Erdos725Proof.RegSwitchCount
 import Erdos725Proof.RatioComparison
+import Erdos725Proof.SharpPattern
+import Erdos725Proof.SharpInvolution
+import Erdos725Proof.SharpRest
+import Erdos725Proof.SharpMain
 import Erdos725Proof.SwitchPaths
 import Erdos725Proof.TwoRowSwitch
 import Erdos725Proof.TwoRowConfig
