@@ -70,14 +70,14 @@ theorem dprod_le {q m : ℕ} (h : m ≤ q) :
     _ = Real.exp (∑ i ∈ range m, -((i : ℝ) / q)) := (Real.exp_sum _ _).symm
     _ = _ := by rw [sum_neg_distrib, ← sum_div, sum_range_cast]
 
-theorem exp_le_one_sub {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) :
+theorem exp_le_one_sub {x : ℝ} (h1 : x ≤ 1 / 2) :
     Real.exp (-(x + 2 * x ^ 2)) ≤ 1 - x := by
   have h2 : 1 ≤ (1 - x) * Real.exp (x + 2 * x ^ 2) := by
     have h3 := Real.add_one_le_exp (x + 2 * x ^ 2)
     have h4 : (1 - x) * (x + 2 * x ^ 2 + 1) ≤ (1 - x) * Real.exp (x + 2 * x ^ 2) :=
       mul_le_mul_of_nonneg_left h3 (by linarith)
     have h5 : 0 ≤ x ^ 2 * (1 - 2 * x) := mul_nonneg (sq_nonneg x) (by linarith)
-    nlinarith [h0]
+    nlinarith
   have h6 := mul_le_mul_of_nonneg_left h2 (inv_nonneg.mpr (Real.exp_pos (x + 2 * x ^ 2)).le)
   rwa [mul_one, mul_comm (1 - x), inv_mul_cancel_left₀ (Real.exp_pos _).ne', ← Real.exp_neg]
     at h6
@@ -109,7 +109,7 @@ theorem le_dprod {q m : ℕ} (h : 2 * m ≤ q) :
     _ = ∏ i ∈ range m, Real.exp (-((i : ℝ) / q + 2 * ((i : ℝ) / q) ^ 2)) := Real.exp_sum _ _
     _ ≤ dprod q m := by
         refine prod_le_prod (fun i _ ↦ (Real.exp_pos _).le) fun i hi ↦ ?_
-        refine exp_le_one_sub (by positivity) ?_
+        refine exp_le_one_sub ?_
         rw [div_le_iff₀ hq]
         have h1 : 2 * i ≤ q := by
           have := mem_range.mp hi
