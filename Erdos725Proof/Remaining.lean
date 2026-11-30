@@ -20,19 +20,18 @@ Section 9 reduces `TheoremC` further to the two Section 8 statements `ThmC.ThmCA
 
 namespace Erdos725Proof
 
-/-- The target statement from the two inputs that are still open in this project. -/
+/-- The target statement from `RegCountDense` and `TheoremC`. -/
 theorem statement_of_remaining (hD : RegCountDense) (hC : TheoremC) :
     Erdos725Target.Statement :=
   statement_of_inputs sharp_flatness hD regCountSparse hC
 
 /-- The target statement from the dense regular-graph count and the two Section 8 statements
-that Section 9 uses. All three are still open in this project. -/
+that Section 9 uses. -/
 theorem statement_of_section8 (hD : RegCountDense) (hA : ThmC.ThmCApriori)
     (hF : ThmC.ThmCFour) : Erdos725Target.Statement :=
   statement_of_remaining hD (ThmC.theoremC_of hA hF)
 
-/-- The target statement from the dense regular-graph count and `cor:four`, the two inputs still
-open in this project after `Spectral.thmCApriori` (`lem:apriori`). -/
+/-- The target statement from the dense regular-graph count and `cor:four`. -/
 theorem statement_of_dense_of_thmCFour (hD : RegCountDense) (hF : ThmC.ThmCFour) :
     Erdos725Target.Statement :=
   statement_of_section8 hD Spectral.thmCApriori hF

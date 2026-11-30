@@ -16,7 +16,7 @@ where `erdos_725.answer : ℕ → ℕ → ℝ` is left open there. This file giv
 `Erdos725Target.Statement`. The proposition is the statement of `Erdos725.erdos_725` with
 `erdos_725.answer` replaced by `answer`, and with the same `Erdos725.L`.
 
-`Statement` is **not proved** in this repository yet.
+`Statement` is proved as `Erdos725Proof.erdos725_statement` (`Erdos725Proof/Remaining.lean`).
 -/
 
 open Filter Asymptotics

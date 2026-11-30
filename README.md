@@ -1,68 +1,60 @@
 # erdos725
 
-Lean 4 formalisation of an asymptotic formula for the number `L(k,n)` of `k × n` Latin rectangles
-(Erdős Problem 725).
+A Lean 4 proof of an asymptotic formula for the number `L(k,n)` of `k × n` Latin rectangles, for
+every `k ≤ n`, including Latin squares. This is the question of
+[Erdős Problem 725](https://www.erdosproblems.com/725).
 
-**Status: the target statement is proved.** `Erdos725Proof.erdos725_statement :
-Erdos725Target.Statement` (`Erdos725Proof/Remaining.lean`) has no hypotheses, and `#print axioms`
-reports `propext`, `Classical.choice`, `Quot.sound` only. The proof was produced by AI and is
-checked by Lean. Whether the `answer` below is an acceptable answer to the problem is a human
-judgement that Lean does not make.
+## The theorem
 
-## Target
+For `0 ≤ k ≤ n` put
 
-The problem is formalised in `google-deepmind/formal-conjectures` as `Erdos725.erdos_725`:
+$$\Phi(k,n)=(n!)^k\left(\frac{n!}{(n-k)!}\right)^{2n}\frac{((n-k)n)!}{(n^2)!}\,
+\exp\left(-\frac k2+\frac k{3n}\right).$$
+
+**Theorem.** As $n\to\infty$, uniformly in $0\le k\le n-1$,
+
+$$L(k,n)\sim\Phi(k,n).$$
+
+**Corollary (Latin squares).** Since $L(n,n)=L(n-1,n)$,
+
+$$L(n,n)\sim\Phi(n-1,n)\sim e^{5/6-n/2}\,\frac{(n!)^{3n}}{(n^2)!}.$$
+
+($\Phi(n,n)$ itself is too small by the factor $e^{1/2}$, so the case $k=n$ uses $\Phi(n-1,n)$.)
+
+## The Lean statement
+
+The problem is stated in
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
+(`FormalConjectures/ErdosProblems/725.lean`), where the formula `erdos_725.answer` is left open:
 
 ```lean
 theorem erdos_725 (k : ℕ → ℕ) (hk : ∀ n, k n ≤ n) :
     (fun n ↦ (L (k n) n : ℝ)) ~[atTop] fun n ↦ erdos_725.answer (k n) n
 ```
 
-`Erdos725Target.lean` defines the proposed `answer` and the proposition `Erdos725Target.Statement`,
-which is that statement for this `answer`, with the same `Erdos725.L`:
+[`Erdos725Target.lean`](Erdos725Target.lean) fills in the formula and states the same proposition
+with the same `Erdos725.L`:
 
-- for `k < n`: `(n!)^k (n!/(n-k)!)^(2n) ((n-k)n)!/(n²)! · exp(-k/2 + k/(3n))`;
-- for `k = n`: the same expression at `k = n - 1` (since `L(n,n) = L(n-1,n)`).
+```lean
+noncomputable def closedForm (k n : ℕ) : ℝ :=          -- Φ(k,n)
+  (n.factorial : ℝ) ^ k
+    * ((n.factorial : ℝ) / ((n - k).factorial : ℝ)) ^ (2 * n)
+    * ((((n - k) * n).factorial : ℕ) : ℝ) / (((n * n).factorial : ℕ) : ℝ)
+    * Real.exp (-(k : ℝ) / 2 + k / (3 * (n : ℝ)))
 
-To check: `lake --wfail build`, then `#print axioms Erdos725Proof.erdos725_statement`.
+noncomputable def answer (k n : ℕ) : ℝ :=
+  if k < n then closedForm k n else closedForm (n - 1) n
 
-## Structure of the proof
+def Statement : Prop :=
+  ∀ k : ℕ → ℕ, (∀ n, k n ≤ n) →
+    (fun n ↦ (Erdos725.L (k n) n : ℝ)) ~[atTop] fun n ↦ answer (k n) n
+```
 
-`Erdos725Proof/Remaining.lean` assembles the target from four inputs, each a theorem:
+The theorem, in [`Erdos725Proof/Remaining.lean`](Erdos725Proof/Remaining.lean):
 
-- `sharp_flatness` (Sections 2–5 of the paper): switch ratios and flatness;
-- `ThmC.theoremC_of`, `Spectral.thmCApriori`, `Spectral.thmCFour` (Sections 6–9): Theorem C;
-- `regCountSparse`: the number of `d`-regular bipartite graphs for small `d`;
-- `regCountDense` (`Erdos725Proof/RegDenseInput.lean`): the same for larger `d`. This is the
-  regular case of Theorem 1.1 of Liebenau and Wormald. It is not proved in this repository: it is
-  `LW.Bip.theorem_1_1` from the Lean development of G. Goel and A. Sah, *Majority dynamics on
-  sparse random graphs* (arXiv:2609.14957),
-  <https://github.com/gopalkgoel/sparse-majority-dynamics-lean>, used as a pinned dependency.
+```lean
+theorem Erdos725Proof.erdos725_statement : Erdos725Target.Statement
+```
 
-The analytic inputs (van der Waerden/Egorychev–Falikman, Brègman, Talagrand, an operator-norm
-bound) are proved in `Erdos725Proof/`.
-
-## Earlier results
-
-`MainResults.lean` (no `sorry`). In particular `MainResults.latinRectangle_closedForm`: for `k < n`,
-`n ≥ 3`, `ln L(k,n)` equals the logarithm of the closed form up to
-`450 λ⁶ e^{8λ} (1 + ln n)/(n − 1)`, `λ = n/(n − k)`. This gives the target for `k ≤ (1 − η) n`.
-See `docs/earlier-results.md` for the full list.
-
-`Erdos725Proof/Half.lean`: `Erdos725Proof.statement_of_dense`, the target statement for every `k`
-with `n ≤ Λ (n − k(n))` eventually, `Λ` fixed; `statement_of_le_half` is the case `2 k(n) ≤ n`.
-
-`Erdos725Proof/Identities.lean`: regular bipartite graphs, decomposition counts, and the three
-duality identities of the paper (Section 2).
-
-## Paper
-
-`paper/erdos725.pdf` (source `paper/erdos725.tex`) is the written proof. It is self-contained: it
-cites only published literature and this repository. Its Section 12 states the Lean theorem, lists
-which Lean file checks each section, and lists every point where the text and the Lean proof
-differ. The text was produced by AI and has not been verified by a human expert; where it differs
-from the Lean proof, the Lean proof is the authority.
-
-## Build
-
-`lake exe cache get && lake --wfail build`
+It has no hypotheses. Because `k` is an arbitrary sequence with `k n ≤ n`, it is equivalent to the
+uniform statement above.
