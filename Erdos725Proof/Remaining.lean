@@ -9,11 +9,11 @@ import Erdos725Proof.SpectralFour
 
 `Flatness` (Section 5) and `RegCountSparse` are theorems, so the target `Statement` follows from
 the dense regular-graph count `RegCountDense` (input `in:lw`) and Theorem `thm:C` alone.
-Neither of these two is proved in this project yet, so `Statement` is **not** proved.
+`RegCountDense` is not proved in this project yet, so `Statement` is **not** proved.
 
 Section 9 reduces `TheoremC` further to the two Section 8 statements `ThmC.ThmCApriori`
-(`lem:apriori`) and `ThmC.ThmCFour` (`cor:four`).  The first is `Spectral.thmCApriori`; the
-second is not proved yet.
+(`lem:apriori`) and `ThmC.ThmCFour` (`cor:four`), which are `Spectral.thmCApriori` and
+`Spectral.thmCFour`.  Hence `statement_of_regCountDense`: only `RegCountDense` remains.
 -/
 
 namespace Erdos725Proof
