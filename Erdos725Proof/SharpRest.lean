@@ -473,4 +473,125 @@ theorem exists_shNestC {G : Graph n} {a b x y : Fin n} {σ τ : Perm (Fin n)}
   · exact ha false ((congrArg τ h).symm.trans e2b)
   · exact hb false ((congrArg τ h).symm.trans e2b)
 
+/- ### The rest term -/
+
+/-- **Lemma `lem:rest`** (rest term), division-free. Let `G` be regular of degree `h = k + 2` with
+`8h̄ ≤ n`, `n ≥ 184`, and `Λ' ≥ Λ_{h-2}`. Then for every switch `(a, b, x, y)` of `G`
+`h(h-1) wt(𝒜 ∩ 𝓡) ≤ 2^17 Λ'^13 (h̄⁴/n⁴ + h̄²/n³) f(G)`,
+i.e. `ξ = h(h-1) ℙ(𝓡) ≤ C₀' Λ'^13 (h̄⁴/n⁴ + h̄²/n³)` with `C₀' = 2^17`. -/
+theorem sharp_rest {G : Graph n} (hG : IsRegular (k + 2) G) {a b x y : Fin n}
+    (hs : Switchable G a b x y) {Λ' : ℝ} (hΛ : SwitchBound n k Λ')
+    (h8 : 8 * (n - (k + 2)) ≤ n) (h184 : 184 ≤ n) :
+    ((k : ℝ) + 2) * (k + 1) * mass k G (fun σ τ ↦ EvA a b x y σ τ ∧ ShRest G a b σ τ)
+      ≤ 2 ^ 17 * Λ' ^ 13 * (((n : ℝ) - (k + 2 : ℕ)) ^ 4 / (n : ℝ) ^ 4
+          + ((n : ℝ) - (k + 2 : ℕ)) ^ 2 / (n : ℝ) ^ 3) * decompCount (k + 2) G := by
+  have hkn : k + 2 ≤ n := (hs.lt_of_isRegular hG).le
+  have hm : ((n - (k + 2) : ℕ) : ℝ) = (n : ℝ) - (k + 2 : ℕ) := Nat.cast_sub hkn
+  have h8' : (8 : ℝ) * ((n : ℝ) - (k + 2 : ℕ)) ≤ n := by
+    rw [← hm]; exact_mod_cast h8
+  have h184' : (184 : ℝ) ≤ n := by exact_mod_cast h184
+  have hn1 : (n : ℝ) / 2 ≤ shN1 n (k + 2) := by
+    rw [shN1]; linarith
+  have hsub : mass k G (fun σ τ ↦ EvA a b x y σ τ ∧ ShRest G a b σ τ)
+      ≤ mass k G (ShNest (shTA G a b x y) (shSA a b x y) (shUA x y))
+        + (mass k G (ShNest (shTB G a b x y) (shSB a b x y) (shUB x y))
+        + (mass k G (ShNest (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y))
+        + mass k G (ShNest (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y)))) := by
+    have h1 : mass k G (fun σ τ ↦ EvA a b x y σ τ ∧ ShRest G a b σ τ)
+        ≤ mass k G (fun σ τ ↦ ShNest (shTA G a b x y) (shSA a b x y) (shUA x y) σ τ ∨
+          (ShNest (shTB G a b x y) (shSB a b x y) (shUB x y) σ τ ∨
+          (ShNest (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y) σ τ ∨
+            ShNest (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y) σ τ))) := by
+      refine mass_mono fun σ τ hcf hE ↦ ?_
+      obtain ⟨hD1, h0, h1, hrest⟩ := shRest_struct hs hcf hE.1 hE.2
+      rcases hrest with hC2 | ⟨hD2, h2, hC3 | ⟨hD3, h3⟩⟩
+      · exact Or.inr (Or.inr (exists_shNestC hE.1 hD1 h0 h1 hC2))
+      · exact Or.inr (Or.inl (exists_shNestB hE.1 hD2 h1 h2 hC3))
+      · exact Or.inl (exists_shNestA hE.1 hD3 h0 h1 h2 h3)
+    have h2 := mass_or_le k G (ShNest (shTA G a b x y) (shSA a b x y) (shUA x y))
+      (fun σ τ ↦ ShNest (shTB G a b x y) (shSB a b x y) (shUB x y) σ τ ∨
+          (ShNest (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y) σ τ ∨
+            ShNest (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y) σ τ))
+    have h3 := mass_or_le k G (ShNest (shTB G a b x y) (shSB a b x y) (shUB x y))
+      (fun σ τ ↦ ShNest (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y) σ τ ∨
+            ShNest (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y) σ τ)
+    have h4 := mass_or_le k G (ShNest (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y))
+      (ShNest (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y))
+    omega
+  have bA := sharp_union_pattern hkn hG hΛ hn1 (shTA G a b x y) (shSA a b x y) (shUA x y) 13
+    (fun _ ↦ rfl) (fun z ↦ ⟨by rw [show (shSA a b x y z).length = 6 from rfl]; norm_num,
+      by rw [show (shUA x y z).length = 7 from rfl]; norm_num⟩)
+    (c := ((16 * (n - (k + 2)) ^ 4 * n ^ 7 : ℕ) : ℝ))
+    (by exact_mod_cast card_shTA_le hG a b x y)
+  have bB := sharp_union_pattern hkn hG hΛ hn1 (shTB G a b x y) (shSB a b x y) (shUB x y) 10
+    (fun _ ↦ rfl) (fun z ↦ ⟨by rw [show (shSB a b x y z).length = 5 from rfl]; norm_num,
+      by rw [show (shUB x y z).length = 5 from rfl]; norm_num⟩)
+    (c := ((16 * (n - (k + 2)) ^ 2 * n ^ 5 : ℕ) : ℝ))
+    (by exact_mod_cast card_shTB_le hG a b x y)
+  have bC1 := sharp_union_pattern hkn hG hΛ hn1 (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y) 6
+    (fun _ ↦ rfl) (fun z ↦ ⟨by rw [show (shSC1 a b x y z).length = 3 from rfl]; norm_num,
+      by rw [show (shUC1 x y z).length = 3 from rfl]; norm_num⟩)
+    (c := ((8 * (n - (k + 2)) ^ 2 * n : ℕ) : ℝ))
+    (by exact_mod_cast card_shTC1_le hG a b x y)
+  have bC2 := sharp_union_pattern hkn hG hΛ hn1 (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y) 7
+    (fun _ ↦ rfl) (fun z ↦ ⟨by rw [show (shSC2 a b x y z).length = 3 from rfl]; norm_num,
+      by rw [show (shUC2 x y z).length = 4 from rfl]; norm_num⟩)
+    (c := ((16 * (n - (k + 2)) ^ 2 * n ^ 2 : ℕ) : ℝ))
+    (by exact_mod_cast card_shTC2_le hG a b x y)
+  push_cast [hm] at bA bB bC1 bC2
+  have hsub' : (mass k G (fun σ τ ↦ EvA a b x y σ τ ∧ ShRest G a b σ τ) : ℝ)
+      ≤ mass k G (ShNest (shTA G a b x y) (shSA a b x y) (shUA x y))
+        + (mass k G (ShNest (shTB G a b x y) (shSB a b x y) (shUB x y))
+        + (mass k G (ShNest (shTC1 G a b x y) (shSC1 a b x y) (shUC1 x y))
+        + mass k G (ShNest (shTC2 G a b x y) (shSC2 a b x y) (shUC2 x y)))) := by
+    exact_mod_cast hsub
+  have hk2 : (k : ℝ) + 2 ≤ n := by exact_mod_cast hkn
+  have hmk : (n : ℝ) - (k + 2 : ℕ) = (n : ℝ) - ((k : ℝ) + 2) := by push_cast; ring
+  rw [hmk] at h8' hm ⊢
+  have hM : (0 : ℝ) ≤ (n : ℝ) - ((k : ℝ) + 2) := by linarith
+  have hf : (0 : ℝ) ≤ (decompCount (k + 2) G : ℝ) := Nat.cast_nonneg _
+  have hr : (0 : ℝ) ≤ (mass k G (fun σ τ ↦ EvA a b x y σ τ ∧ ShRest G a b σ τ) : ℝ) :=
+    Nat.cast_nonneg _
+  generalize (n : ℝ) - ((k : ℝ) + 2) = M at *
+  generalize (n : ℝ) = N at *
+  generalize (decompCount (k + 2) G : ℝ) = f at *
+  generalize (mass k G (fun σ τ ↦ EvA a b x y σ τ ∧ ShRest G a b σ τ) : ℝ) = r at *
+  have hN : (0 : ℝ) < N := by linarith
+  have hL1 := hΛ.one_le
+  have hL0 : (0 : ℝ) ≤ Λ' := hΛ.nonneg
+  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hH : ((k : ℝ) + 2) * (k + 1) ≤ N ^ 2 := by nlinarith
+  have eA : N ^ 2 * (16 * M ^ 4 * N ^ 7 * (2 * Λ' / N) ^ 13) = 2 ^ 17 * Λ' ^ 13 * (M ^ 4 / N ^ 4) := by
+    field_simp; ring
+  have eB : N ^ 2 * (16 * M ^ 2 * N ^ 5 * (2 * Λ' / N) ^ 10) = 2 ^ 14 * Λ' ^ 10 * (M ^ 2 / N ^ 3) := by
+    field_simp; ring
+  have eC1 : N ^ 2 * (8 * M ^ 2 * N * (2 * Λ' / N) ^ 6) = 2 ^ 9 * Λ' ^ 6 * (M ^ 2 / N ^ 3) := by
+    field_simp; ring
+  have eC2 : N ^ 2 * (16 * M ^ 2 * N ^ 2 * (2 * Λ' / N) ^ 7) = 2 ^ 11 * Λ' ^ 7 * (M ^ 2 / N ^ 3) := by
+    field_simp; ring
+  have p10 : Λ' ^ 10 ≤ Λ' ^ 13 := pow_le_pow_right₀ hL1 (by norm_num)
+  have p6 : Λ' ^ 6 ≤ Λ' ^ 13 := pow_le_pow_right₀ hL1 (by norm_num)
+  have p7 : Λ' ^ 7 ≤ Λ' ^ 13 := pow_le_pow_right₀ hL1 (by norm_num)
+  have p13 : (0 : ℝ) ≤ Λ' ^ 13 := pow_nonneg hL0 _
+  have hBq : (0 : ℝ) ≤ M ^ 2 / N ^ 3 := by positivity
+  have hcoef : (2 ^ 14 * Λ' ^ 10 + 2 ^ 9 * Λ' ^ 6 + 2 ^ 11 * Λ' ^ 7) * (M ^ 2 / N ^ 3)
+      ≤ 2 ^ 17 * Λ' ^ 13 * (M ^ 2 / N ^ 3) :=
+    mul_le_mul_of_nonneg_right (by norm_num; linarith) hBq
+  calc ((k : ℝ) + 2) * (k + 1) * r ≤ N ^ 2 * r := mul_le_mul_of_nonneg_right hH hr
+    _ ≤ N ^ 2 * (16 * M ^ 4 * N ^ 7 * ((2 * Λ' / N) ^ 13 * f)
+          + (16 * M ^ 2 * N ^ 5 * ((2 * Λ' / N) ^ 10 * f)
+          + (8 * M ^ 2 * N * ((2 * Λ' / N) ^ 6 * f)
+          + 16 * M ^ 2 * N ^ 2 * ((2 * Λ' / N) ^ 7 * f)))) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    _ = (N ^ 2 * (16 * M ^ 4 * N ^ 7 * (2 * Λ' / N) ^ 13)
+          + N ^ 2 * (16 * M ^ 2 * N ^ 5 * (2 * Λ' / N) ^ 10)
+          + N ^ 2 * (8 * M ^ 2 * N * (2 * Λ' / N) ^ 6)
+          + N ^ 2 * (16 * M ^ 2 * N ^ 2 * (2 * Λ' / N) ^ 7)) * f := by ring
+    _ = (2 ^ 17 * Λ' ^ 13 * (M ^ 4 / N ^ 4)
+          + (2 ^ 14 * Λ' ^ 10 + 2 ^ 9 * Λ' ^ 6 + 2 ^ 11 * Λ' ^ 7) * (M ^ 2 / N ^ 3)) * f := by
+        rw [eA, eB, eC1, eC2]; ring
+    _ ≤ (2 ^ 17 * Λ' ^ 13 * (M ^ 4 / N ^ 4) + 2 ^ 17 * Λ' ^ 13 * (M ^ 2 / N ^ 3)) * f :=
+        mul_le_mul_of_nonneg_right (by linarith) hf
+    _ = _ := by ring
+
 end Erdos725Proof
