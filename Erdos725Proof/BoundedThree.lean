@@ -3,7 +3,7 @@ import Erdos725Proof.BoundedRec
 /-!
 # Bounded switch ratios (Section 4, Theorem 4.5)
 
-**Theorem 4.5**: for `n ≥ 10^20` and every `h` with `n - n^(3/5)/4 ≤ h ≤ n`, `Λ_h ≤ 3`
+**Theorem 4.5**: for `n ≥ 10^20` and every `h` with `h ≥ n - n^(3/5)/4`, `Λ_h ≤ 3`
 (`switchBound_three`, `Lam_le_three`), i.e. every switch ratio `f(G')/f(G)` of `h`-regular graphs
 lies in `[1/3, 3]` (`switch_ratio_three`).
 
@@ -160,10 +160,8 @@ theorem three_aux {s : ℝ} (hs : 10000 ≤ s) (hn : (n : ℝ) = s ^ 5) :
     · rw [hΛ', hm]
       exact le_max_of_le_right (le_of_eq (by ring))
 
-/-- **Theorem 4.5** (bounded ratios). For `n ≥ 10^20` and every `h` with
-`n - n^(3/5)/4 ≤ h ≤ n`, `Λ_h ≤ 3`, in the form `SwitchBound n h 3`: for every `h`-regular graph `G`
-and every switch `G'` of `G`, `f(G') ≤ 3 f(G)`. -/
-theorem switchBound_three (hn : 10 ^ 20 ≤ n) {h : ℕ} (hle : h ≤ n)
+/-- Theorem 4.5 for `h ≤ n` (the only case with `h`-regular graphs). -/
+theorem switchBound_three_of_le (hn : 10 ^ 20 ≤ n) {h : ℕ} (hle : h ≤ n)
     (hh : (n : ℝ) - (n : ℝ) ^ (3 / 5 : ℝ) / 4 ≤ h) : SwitchBound n h 3 := by
   obtain ⟨s, hs_def⟩ : ∃ s : ℝ, s = (n : ℝ) ^ (1 / 5 : ℝ) := ⟨_, rfl⟩
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
@@ -231,20 +229,29 @@ theorem switchBound_three (hn : 10 ^ 20 ≤ n) {h : ℕ} (hle : h ≤ n)
     _ = 7 / 10 * s ^ 3 / Real.exp (7 / 25 * s) := by rw [Real.exp_neg]; rfl
     _ ≤ 3 := by rw [div_le_iff₀ (Real.exp_pos _)]; exact hfin
 
-/-- **Theorem 4.5** (bounded ratios), for `Λ_h = Lam n h`: `Λ_h ≤ 3` for `n ≥ 10^20` and
-`n - n^(3/5)/4 ≤ h ≤ n`. -/
-theorem Lam_le_three (hn : 10 ^ 20 ≤ n) {h : ℕ} (hle : h ≤ n)
-    (hh : (n : ℝ) - (n : ℝ) ^ (3 / 5 : ℝ) / 4 ≤ h) : Lam n h ≤ 3 :=
-  Lam_le_iff.mpr (switchBound_three hn hle hh)
+/-- **Theorem 4.5** (bounded ratios). For `n ≥ 10^20` and every `h ≥ n - n^(3/5)/4`, `Λ_h ≤ 3`,
+in the form `SwitchBound n h 3`: for every `h`-regular graph `G` and every switch `G'` of `G`,
+`f(G') ≤ 3 f(G)`, where `f = decompCount h`. -/
+theorem switchBound_three (hn : 10 ^ 20 ≤ n) {h : ℕ}
+    (hh : (n : ℝ) - (n : ℝ) ^ (3 / 5 : ℝ) / 4 ≤ h) : SwitchBound n h 3 := by
+  by_cases hle : h ≤ n
+  · exact switchBound_three_of_le hn hle hh
+  · exact ⟨by norm_num, fun G hG a b x y hs ↦ absurd (hs.lt_of_isRegular hG).le hle⟩
 
-/-- **Theorem 4.5** (bounded ratios), explicitly: for `n ≥ 10^20` and `n - n^(3/5)/4 ≤ h ≤ n`,
+/-- **Theorem 4.5** (bounded ratios), for `Λ_h = Lam n h`: `Λ_h ≤ 3` for `n ≥ 10^20` and
+`h ≥ n - n^(3/5)/4`. -/
+theorem Lam_le_three (hn : 10 ^ 20 ≤ n) {h : ℕ}
+    (hh : (n : ℝ) - (n : ℝ) ^ (3 / 5 : ℝ) / 4 ≤ h) : Lam n h ≤ 3 :=
+  Lam_le_iff.mpr (switchBound_three hn hh)
+
+/-- **Theorem 4.5** (bounded ratios), explicitly: for `n ≥ 10^20` and `h ≥ n - n^(3/5)/4`,
 every switch ratio lies in `[1/3, 3]`: `f(G') ≤ 3 f(G)` and `f(G) ≤ 3 f(G')` for every switch `G'`
 of a graph `G`, where `f = decompCount h`. -/
-theorem switch_ratio_three (hn : 10 ^ 20 ≤ n) {h : ℕ} (hle : h ≤ n)
+theorem switch_ratio_three (hn : 10 ^ 20 ≤ n) {h : ℕ}
     (hh : (n : ℝ) - (n : ℝ) ^ (3 / 5 : ℝ) / 4 ≤ h) {G : Graph n} {a b x y : Fin n}
     (hs : Switchable G a b x y) :
     (decompCount h (switch G a b x y) : ℝ) ≤ 3 * decompCount h G ∧
       (decompCount h G : ℝ) ≤ 3 * decompCount h (switch G a b x y) :=
-  (switchBound_three hn hle hh).le_both hs
+  (switchBound_three hn hh).le_both hs
 
 end Erdos725Proof
