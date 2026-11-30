@@ -1,4 +1,5 @@
 import Erdos725Proof.AssemblyMain
+import Erdos725Proof.BinomialModel
 import Erdos725Proof.BoundedOdds
 import Erdos725Proof.BoundedRec
 import Erdos725Proof.BoundedSwap

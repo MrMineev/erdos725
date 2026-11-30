@@ -45,7 +45,8 @@ For `s t : Fin n → ℕ`:
 
 ## 3. Milestones
 
-Status: **M1, M2 done** (this PR). M3–M9 not started.
+Status: **M1, M2, M3 done**. M4–M9 not started. The sparse range (`RegCountSparse`) is proved
+independently in `RegAsymp.lean` by the pairing model, so M6–M7 are not needed.
 
 ### M1. Exact identities (`DegSeq.lean`, `DegSeqRecursion.lean`, `DegSeqSwitching.lean`)
 
@@ -70,7 +71,7 @@ Two positive weights `p, p'` on a finite set `W`, of total mass in `(1 − ε₀
 along the edges of a connected graph on `W` of diameter `≤ r` agree up to `e^{±δ}`. Then
 `p'(v) = e^{±(rδ + 2ε₀)} p(v)` for `ε₀ ≤ 1/2`.
 
-### M3. The binomial model
+### M3. The binomial model (`BinomialModel.lean`)
 
 `binW s t = ∏_a C(n, s_a) ∏_v C(n, t_v)`; Vandermonde: `∑_{∑ s = m} ∏_a C(n, s_a) = C(n², m)`; so
 `Pr_{B_m}(s,t) = binW s t / C(n²,m)²` is a probability on balanced pairs, and
