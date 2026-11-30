@@ -247,6 +247,41 @@ theorem tp_zero (hm : m < n) :
   linear_combination (n : ℝ) * hT + ((n : ℝ) - m) * hocc'
 
 
+
+/-- `J = 0`: the probability that a given column contains a given symbol is `m/n`. -/
+theorem prob_occ_zero_gen (x : Fin n) (hN : 0 < (Om m n 0).card) :
+    prob 0 (Occ (m := m) x x) = (m : ℝ) / n := by
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr x.pos
+  have hN' : ((Om m n 0).card : ℝ) ≠ 0 := by positivity
+  have hsum := sum_cnt_occ (m := m) 0 x
+  have hall : ∀ c : Fin n, cnt (m := m) 0 (Occ c x) = cnt (m := m) 0 (Occ x x) := by
+    intro c
+    exact cnt_occ_free (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _)
+  rw [Finset.sum_congr rfl (fun c _ ↦ hall c)] at hsum
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+  have hcast : (n : ℝ) * (cnt (m := m) 0 (Occ x x) : ℝ) = m * ((Om m n 0).card : ℝ) := by
+    exact_mod_cast hsum
+  unfold prob
+  field_simp
+  linarith
+
+/-- `ā_0 = (n − m)/n`, hence `r_0 = 1`. -/
+theorem abar_zero (hm : m < n) : Setting.abar m n 0 = ((n : ℝ) - m) / n := by
+  have hN := card_Om_pos hm 0 (by omega)
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  rw [Setting.abar_eq (x := ⟨0, by omega⟩) rfl hN, prob_occ_zero_gen _ hN]
+  field_simp
+
+/-- `r_0 = 1`. -/
+theorem rJ_zero (hm : m < n) : rJ m n 0 = 1 := by
+  have hd : (0 : ℝ) < (n : ℝ) - m := by
+    have : (m : ℝ) < n := by exact_mod_cast hm
+    linarith
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  unfold rJ
+  rw [abar_zero hm]
+  field_simp
+
 section level0
 
 /-- Level `0` of `cor:four`(ii): `up_0 = (m−1) tp_0/(n−2)`. -/
