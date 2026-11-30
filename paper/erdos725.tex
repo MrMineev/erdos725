@@ -1,0 +1,1576 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{inputthm}{Input}
+\renewcommand{\theinputthm}{\Alph{inputthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\sym}{\mathrm{sym}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\JJ}{\mathbf J}
+\newcommand{\hb}{\bar h}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\tI}{\mathrm I}
+\newcommand{\tII}{\mathrm{II}}
+\newcommand{\rest}{\mathrm{rest}}
+\newcommand{\ps}{\varsigma}
+\newcommand{\su}{\mathsf u}
+\newcommand{\sv}{\mathsf v}
+\newcommand{\sq}{\mathsf q}
+\newcommand{\bfe}{\mathsf E}
+\allowdisplaybreaks
+\title[Resolving Erd\H{o}s Problem 725]{Resolving Erd\H{o}s Problem 725}
+\hypersetup{pdftitle={Resolving Erdos Problem 725},pdfauthor={Daniel Alex Mineev}}
+\author{Daniel Alex Mineev}
+\thanks{With Devin (Cognition AI)}
+\date{November 2026}
+\begin{document}
+\sloppy
+\begin{abstract}
+Let $L(k,n)$ be the number of $k\times n$ Latin rectangles. We give a proof that, uniformly for
+$0\le k\le n-1$,
+\[L(k,n)\sim(n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}\frac{((n-k)n)!}{(n^2)!}\,
+e^{-\frac k2+\frac k{3n}}\qquad(n\to\infty),\]
+and in particular that the number of Latin squares of order $n$ satisfies
+$L(n,n)=L(n-1,n)\sim e^{5/6-n/2}(n!)^{3n}/(n^2)!$. This answers Erd\H{o}s Problem~725, which asks
+for an asymptotic formula for the number of $k\times n$ Latin rectangles. The proof has three
+parts: an asymptotic formula for rectangles with at least $n^{0.55}$ missing rows, obtained from
+exact switching identities closed by a spectral argument; a proof that the number of ways to
+decompose a dense regular bipartite graph into perfect matchings changes by a factor
+$1+o(1/(nd))$ under a switch of two edges, valid for every graph of degree at least
+$n-d$ with $d=o(n^{3/5})$; and a duality identity which combines the two with known
+enumeration results for regular bipartite graphs.
+\end{abstract}
+\maketitle
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.6pt,arc=0pt,left=4pt,right=4pt,top=3pt,bottom=3pt,title={\textbf{Status}},coltitle=black,colbacktitle=white]
+\small
+The proof in this paper was produced by AI agents. Each part has been checked by AI referees
+only. \textbf{It has not been verified by a human expert, and it has not been fully formalised.}
+The following points are not fully established in the text, or rest on unverified transcription,
+and a reader should treat the main theorem as conditional on them.
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \emph{Non-explicit constants.} The thresholds $n_0,n_1,\dots$ and the constants
+$C_3,\dots,C_6,C_*$ in Sections~\ref{sec:setting}--\ref{sec:thmC} are not explicit; one of them
+depends on the absolute constant in Lata{\l}a's theorem (Input~\ref{in:latala}). The switch part
+(Sections~\ref{sec:tworow}--\ref{sec:sharp}) is stated for $n\ge10^{20}$.
+\item \emph{A uniformity page.} In Proposition~\ref{prop:omega} and in the proof of
+Theorem~\ref{thm:Crow} the $O(\cdot)$ terms must be uniform in $\lambda=n/d\le n^{0.45}$. This
+was checked term by term by the AI authors only.
+\item \emph{Two hand-proved lemmas.} Lemma~\ref{lem:M} (monomer--dimer marginals in a regular
+graph with a spectral gap) and Lemma~\ref{lem:Xp} (exchangeability over all vertices) are hand
+proofs; their only numerical sanity check is at $n=13$. Lemma~\ref{lem:Xp} is the conceptual core
+of the rectangle part.
+\item \emph{A transcribed error term.} The last error term in Input~\ref{in:lw} (Liebenau--Wormald,
+Theorem~1.1) was transcribed from a text extraction of the arXiv version and has not been
+compared with the published version. Input~\ref{in:or} (Ordentlich--Roth) was verified only
+through its quotation in~\cite{KS}.
+\item \emph{Citations from memory.} The bibliographic data of
+\cite{Bregman,Egorychev,Falikman,Talagrand,Latala,KS,Stein,Ryser} and the description of the
+earlier results in Section~\ref{sec:intro} are given from memory and were not checked against
+the sources.
+\item \emph{A machine-checked input not re-run.} Input~\ref{in:lean} is a theorem formalised in
+Lean~4 in the repository \cite{repo}; the formalisation was not re-run for this paper.
+\item The exact enumerations of Appendix~\ref{app:checks} test identities and the logic of the
+bijections at $n\le13$; they do not test any asymptotic estimate and are not part of the proof.
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Introduction}\label{sec:intro}
+
+A $k\times n$ \emph{Latin rectangle} is a $k\times n$ array with entries in an $n$-element set
+in which no symbol occurs twice in a row or in a column. Let $L(k,n)$ be the number of such
+arrays; $L(n,n)$ is the number of Latin squares of order $n$. Erd\H{o}s Problem~725~\cite{EP}
+asks: \emph{give an asymptotic formula for the number of $k\times n$ Latin rectangles.}
+
+Erd\H{o}s and Kaplansky~\cite{EK} found the asymptotics of $L(k,n)$ for $k=o((\ln n)^{3/2})$,
+Yamamoto~\cite{Yam} for $k=o(n^{1/3})$, Stein~\cite{Stein} for $k=o(n^{1/2})$, and Godsil and
+McKay~\cite{GM} for $k=o(n^{6/7})$. For rectangles with a number of rows proportional to $n$
+we use a formula which was proved, and formalised in Lean, in an earlier stage of this
+project (Input~\ref{in:lean} below); it is effective as long as $n-k\ge cn/\ln n$. For
+$n-k=o(n/\ln n)$, and in particular for Latin squares, we know only of bounds on $\ln L(k,n)$.
+
+For $0\le k\le n$ put
+\[\Phi_0(k,n)=(n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}\frac{((n-k)n)!}{(n^2)!},\qquad
+\Phi(k,n)=\Phi_0(k,n)\,e^{-\frac k2+\frac k{3n}} .\]
+
+\begin{theorem}[Main theorem]\label{thm:main}
+As $n\to\infty$,
+\[\sup_{0\le k\le n-1}\Big|\frac{L(k,n)}{\Phi(k,n)}-1\Big|\longrightarrow0 .\]
+\end{theorem}
+
+\begin{corollary}[Latin squares]\label{cor:squares}
+$L(n,n)=L(n-1,n)\sim e^{5/6-n/2}\,(n!)^{3n}/(n^2)!$ as $n\to\infty$.
+\end{corollary}
+
+\begin{remark}\label{rem:kn}
+The formula $\Phi(k,n)$ is \emph{false} at $k=n$. Indeed $L(n,n)=L(n-1,n)$, because an
+$(n-1)\times n$ Latin rectangle has exactly one completion, while
+$\Phi(n-1,n)=e^{5/6-n/2-1/(3n)}(n!)^{3n}/(n^2)!$ and $\Phi(n,n)=e^{1/3-n/2}(n!)^{3n}/(n^2)!$, so
+$\Phi(n,n)/\Phi(n-1,n)\to e^{-1/2}$. Latin squares are the case $k=n-1$ of
+Theorem~\ref{thm:main}.
+\end{remark}
+
+\subsection{Outline of the proof}
+Write $d=n-k$ for the number of missing rows. A $k\times n$ Latin rectangle is a $k$-regular
+bipartite graph (columns against symbols) together with an ordered decomposition into perfect
+matchings (the rows). For a regular bipartite graph $G$ let $f(G)$ be the number of such
+decompositions, let $\cG_d$ be the set of $d$-regular bipartite graphs on $n+n$ vertices and
+$N_d=|\cG_d|$. Splitting a Latin square into its first $n-d$ rows and its last $d$ rows gives
+(Proposition~\ref{prop:dual})
+\[L(d,n)=\sum_{B\in\cG_d}f(B),\qquad L(n-d,n)=\sum_{B\in\cG_d}f(B^c),\qquad
+L(n,n)=\sum_{B\in\cG_d}f(B)f(B^c),\]
+where $B^c$ is the bipartite complement. Hence if $f(B^c)$ is constant over $\cG_d$ up to a
+factor $1+o(1)$, then $L(n,n)=(1+o(1))L(d,n)L(n-d,n)/N_d$.
+
+\emph{Switch part} (Sections~\ref{sec:tworow}--\ref{sec:sharp}). Any two graphs in $\cG_d$ are
+joined by at most $nd$ switches (replacing two edges $(a,x),(b,y)$ by $(a,y),(b,x)$). We prove
+that for every regular bipartite graph $G$ of degree at least $n-d$, $d\le n^{3/5}/4-25\ln n$,
+and every switch $G\to G'$,
+\[\Big|\frac{f(G')}{f(G)}-1\Big|\le C\Big(\frac{(d+25\ln n)^4}{n^4}+\frac{(d+25\ln n)^2}{n^3}\Big)+n^{-3}\]
+(Theorem~\ref{thm:sharp}). This is $o(1/(nd))$ when $d=o(n^{3/5})$. The proof works with the
+first two rows of a uniform decomposition of $G$. Exchanging two entries of the second row is a
+switch of the graph formed by the remaining rows, of degree two less; this gives a recursion
+for the largest switch ratio $\Lambda_h$ at degree $h$ in terms of $\Lambda_{h-2}$. Starting
+from the trivial bound it yields first $\Lambda_h\le1+2(n-h)+3\sqrt n$
+(Theorem~\ref{thm:first}), then $\Lambda_h\le3$ for $n-h\le n^{3/5}/4$
+(Theorem~\ref{thm:three}), and finally the sharp bound.
+
+\emph{Rectangle part} (Sections~\ref{sec:setting}--\ref{sec:thmC}). For
+$n/2\le k\le n-n^{0.55}$ we prove
+$\ln L(k,n)=\ln\Phi(k,n)+O(n/(n-k)^2+\ln n/n)$ (Theorem~\ref{thm:C}). The ratio
+$L(m+1,n)/L(m,n)$ is $n!$ times a product of $n$ probabilities; exchanging two columns along a
+chain of rows is a symmetry of the set of Latin rectangles and gives exact identities between
+these probabilities and a few others. The identities are closed by an exchangeability
+statement, which we prove from a spectral gap of the graph of missing cells and a switching
+lemma for weighted permutations. The starting point $k=\lceil n/2\rceil$ is a machine-checked
+theorem (Input~\ref{in:lean}).
+
+\emph{Assembly} (Sections~\ref{sec:squares}--\ref{sec:all}). With $d=\lceil n^{0.55}\rceil$ the
+three ingredients and the asymptotic formula of Liebenau and Wormald for $N_d$ give
+Corollary~\ref{cor:squares}; the same identity read with $j\le n^{0.55}$ in place of $d$ gives
+$L(n-j,n)$ from $L(n,n)$, $N_j$ and $L(j,n)$.
+
+\subsection{Results used without proof}\label{sec:inputs}
+The following published theorems are used. $\per$ denotes the permanent.
+
+\begin{inputthm}[Egorychev~\cite{Egorychev}, Falikman~\cite{Falikman}]\label{in:vdw}
+$\per(A)\ge n!/n^n$ for every $n\times n$ doubly stochastic matrix $A$. Consequently a
+$j$-regular bipartite graph on $n+n$ vertices has at least $n!(j/n)^n$ perfect matchings.
+\end{inputthm}
+\begin{inputthm}[Br\`egman~\cite{Bregman}]\label{in:bregman}
+$\per(A)\le\prod_i(r_i!)^{1/r_i}$ for an $n\times n$ $0$--$1$ matrix with row sums $r_i\ge1$.
+Consequently a $j$-regular bipartite graph on $n+n$ vertices has at most $(j!)^{n/j}$ perfect
+matchings.
+\end{inputthm}
+\begin{inputthm}[Ordentlich--Roth~\cite{OR}, Proposition~2.2, as quoted in {\cite[Theorem~17]{KS}}]\label{in:or}
+For $1\le d\le n$ and $p=d/n$, $N_d\ge\binom nd^{2n}\big(p^p(1-p)^{1-p}\big)^{n^2}$.
+\end{inputthm}
+\begin{inputthm}[Talagrand~\cite{Talagrand}]\label{in:talagrand}
+Let $X=(X_1,\dots,X_N)$ have independent coordinates in $[0,1]$ and let
+$g:[0,1]^N\to\mathbb R$ be convex and $1$-Lipschitz for the Euclidean norm, with median $Mg$.
+Then $\PP(|g(X)-Mg|\ge t)\le4e^{-t^2/4}$ for all $t\ge0$.
+\end{inputthm}
+\begin{inputthm}[Lata{\l}a~\cite{Latala}]\label{in:latala}
+There is an absolute constant $C_0$ such that for every random matrix $X=(x_{ij})$ with
+independent mean-zero entries,
+$\EE\|X\|\le C_0\big(\max_i(\sum_j\EE x_{ij}^2)^{1/2}+\max_j(\sum_i\EE x_{ij}^2)^{1/2}+
+(\sum_{i,j}\EE x_{ij}^4)^{1/4}\big)$, where $\|\cdot\|$ is the operator norm.
+\end{inputthm}
+\begin{inputthm}[Liebenau--Wormald~\cite{LW}, Theorem~1.1 and Remark~1.2, regular case]\label{in:lw}
+Let $\tfrac12<\varphi<\tfrac35$. Let $d=d(n)$ satisfy $d/n<\mu_0$ for a sufficiently small
+absolute constant $\mu_0$, and $d/\log^Kn\to\infty$ for every fixed $K$. Then
+\[N_d=\binom nd^{2n}\binom{n^2}{nd}^{-1}\exp\Big(-\frac12+O\Big(\frac{\log^2n}{\sqrt n}+d^{\,5\varphi-3}\Big)\Big).\]
+\end{inputthm}
+\noindent In~\cite{LW} the theorem is stated for bipartite graphs with parts of sizes $\ell$
+and $n$, $M$ edges and degree sequences $(\mathbf s,\mathbf t)$ with $|s_a-\bar s|\le\bar s^{\varphi}$,
+$|t_v-\bar t|\le\bar t^{\varphi}$, under the hypotheses $M/(n\ell)<\mu_0$,
+$(\ell+n)^{5-5\varphi}=o(\ell nM^{3-5\varphi})$ and $\ell\log^Kn+n\log^K\ell=o(M)$ for all fixed
+$K$; the number of graphs is
+$\binom{\ell n}{M}^{-1}\prod_a\binom n{s_a}\prod_v\binom\ell{t_v}
+\exp\big(-\frac12(1-\frac{\sigma^2(\mathbf s)}{\mu(1-\mu)n})(1-\frac{\sigma^2(\mathbf t)}{\mu(1-\mu)\ell})+O(\xi)\big)$
+with $\mu=M/(n\ell)$ and $\xi=\log^2\ell/\sqrt\ell+\log^2n/\sqrt n+(\min\{\bar s,\bar t\})^{5\varphi-5}M^2/(\ell n)$.
+For $\ell=n$, $M=nd$ and all degrees equal to $d$ the variances vanish, the second hypothesis
+reads $1=o(d^{3-5\varphi})$, and $\xi=2\log^2n/\sqrt n+d^{5\varphi-3}$.
+\begin{inputthm}[Liebenau--Wormald~\cite{LW}, Theorem~1.3, regular case]\label{in:lwsparse}
+Let $0<\epsilon<\tfrac12$ and let $j=j(n)\ge1$ satisfy $j^4=o(n^{1-\epsilon})$. Then
+\[N_j=\binom nj^{2n}\binom{n^2}{nj}^{-1}e^{-1/2}\big(1+O(j^4n^{\epsilon-1}+n^{\epsilon-1/2})\big).\]
+\end{inputthm}
+\noindent In~\cite{LW} the hypotheses are $n/\log^4n+\ell/\log^4\ell=o(M)$ and
+$\Delta_S^3\Delta_T^3(n\ell)^{\epsilon/2}=o(\min\{\bar sM,\bar tM\})$, and the error term is
+$O\big(\Delta_S^3\Delta_T^3(n\ell)^{\epsilon/2}M^{-1}(1/\bar s+1/\bar t)+n^{\epsilon-1/2}+\ell^{\epsilon-1/2}\big)$,
+where $\Delta_S,\Delta_T$ are the maximum degrees; for $\ell=n$, $M=nj$ and all degrees $j$
+these read $j^6n^{\epsilon}=o(nj^2)$ and $O(j^4n^{\epsilon-1}+n^{\epsilon-1/2})$. As noted
+in~\cite{LW}, in the bipartite case this range is also covered by Greenhill, McKay and
+Wang~\cite{GMW}.
+
+The last input is a theorem about Latin rectangles with a linear number of missing rows. It is
+formalised in Lean~4 with Mathlib in the repository~\cite{repo} (statement
+\texttt{MainResults.latinRectangle\_closedForm}, for the count \texttt{Erdos725.L} of the
+Formal Conjectures library); its proof uses the exact identities of Section~\ref{sec:setting}
+and Lemma~\ref{lem:X} in place of Lemma~\ref{lem:Xp}.
+\begin{inputthm}[closed form for a linear number of missing rows; machine-checked,~\cite{repo}]\label{in:lean}
+For all $n\ge3$ and $0\le k<n$, with $\lambda=n/(n-k)$,
+\[\Big|\ln L(k,n)-\ln\Phi(k,n)\Big|\le\frac{450\,\lambda^6e^{8\lambda}(1+\ln n)}{n-1}.\]
+\end{inputthm}
+\noindent Only the case $\lambda\le3$ is used below.
+
+\subsection{Conventions}
+$C,C_0,C_1,\dots$ denote absolute constants. All logarithms are natural. $(u)_a=u(u-1)\cdots(u-a+1)$.
+``Regular bipartite graph on $n+n$'' means a regular bipartite graph whose two parts,
+called \emph{columns} and \emph{symbols}, are both identified with $\{0,\dots,n-1\}$; a \emph{cell}
+is a pair (column, symbol), and a graph is identified with its set of cells. A perfect matching
+$M$ is also read as a bijection from columns to symbols.
+
+\section{Notation and exact identities}\label{sec:ident}
+
+For an $h$-regular bipartite graph $G$ on $n+n$ let $f(G)$ be the number of ordered
+decompositions $(M_1,\dots,M_h)$ of $G$ into perfect matchings (the \emph{rows}); $f$ of the
+empty graph is $1$. Let $\cG_d$ be the set of $d$-regular bipartite graphs on $n+n$,
+$N_d=|\cG_d|$, and $G^c$ the bipartite complement of $G$.
+
+\begin{lemma}\label{lem:rect}
+A $k\times n$ Latin rectangle $R$ is the same thing as a pair $(G,(M_1,\dots,M_k))$ with
+$G\in\cG_k$ and $(M_i)$ an ordered decomposition of $G$: $M_i=\{(c,R[i,c])\}$ and $G$ is the set
+of pairs (column, symbol) that occur in $R$. Hence $L(k,n)=\sum_{G\in\cG_k}f(G)$.
+\end{lemma}
+\begin{proof}
+The rows of $R$ are permutations if and only if each $M_i$ is a perfect matching; no symbol is
+repeated in a column if and only if the $M_i$ are pairwise disjoint, and then their union is
+$k$-regular. Conversely a decomposition of $G$ gives the rows.
+\end{proof}
+
+\begin{proposition}[duality]\label{prop:dual}
+For $0\le d\le n$,
+\[L(d,n)=\sum_{B\in\cG_d}f(B),\qquad L(n-d,n)=\sum_{B\in\cG_d}f(B^c),\qquad
+L(n,n)=\sum_{B\in\cG_d}f(B)\,f(B^c).\]
+\end{proposition}
+\begin{proof}
+The first identity is Lemma~\ref{lem:rect}; the second is Lemma~\ref{lem:rect} with $k=n-d$
+and the bijection $B\mapsto B^c$ from $\cG_d$ onto $\cG_{n-d}$. For the third, split a Latin
+square into its first $n-d$ rows and its last $d$ rows. The first $n-d$ rows form a rectangle
+with some support $G\in\cG_{n-d}$, and the last $d$ rows are an ordered decomposition of the
+complement of $G$, since the support of the square is the complete bipartite graph. Conversely
+every ordered decomposition of $G^c$ completes the first $n-d$ rows to a Latin square. So
+$L(n,n)=\sum_{G\in\cG_{n-d}}f(G)f(G^c)$; put $B=G^c$.
+\end{proof}
+
+\begin{definition}\label{def:switch}
+Let $G$ be an $h$-regular bipartite graph on $n+n$. Cells $g_1=(a,x)$, $g_2=(b,y)$ of $G$ with
+$a\ne b$, $x\ne y$ and $g_3=(a,y)\notin G$, $g_4=(b,x)\notin G$ form a \emph{switchable pair};
+the graph $G'=G-\{g_1,g_2\}+\{g_3,g_4\}$ is $h$-regular, and the passage $G\to G'$ is a
+\emph{switch}. Then $(g_3,g_4)$ is a switchable pair of $G'$ leading back to $G$. A switch of
+$G$ is also a switch of $G^c$ (on the pair $(g_3,g_4)$). We put
+\[\Lambda_h=\sup\frac{f(G')}{f(G)},\]
+the supremum being over all $h$-regular bipartite graphs $G$ on $n+n$ and all their switchable
+pairs, and $\Lambda_h=1$ if there is no switchable pair at degree $h$. By symmetry $\Lambda_h$
+is also the supremum of $f(G)/f(G')$, so every switch ratio lies in $[1/\Lambda_h,\Lambda_h]$,
+and $\Lambda_h\ge1$.
+\end{definition}
+
+\begin{lemma}[switch paths; cf.\ Ryser~\cite{Ryser}]\label{lem:paths}
+Any two graphs $B,B^*\in\cG_d$ are joined by a sequence of at most $|B\triangle B^*|/2\le nd$
+switches through graphs of $\cG_d$.
+\end{lemma}
+\begin{proof}
+(a) \emph{Claim.} Let $Z=(a_1,x_1,a_2,x_2,\dots,a_k,x_k)$, $k\ge2$, be a simple cycle with
+$(a_i,x_i)\in B$ and $(a_{i+1},x_i)\notin B$ for all $i$ (indices modulo $k$). Then $k-1$
+switches transform $B$ into $B\triangle Z$. We use induction on $k$; for $k=2$ this is one
+switch. Let $k\ge3$ and $Z_1=(a_1,x_2,a_3,x_3,\dots,a_k,x_k)$, a simple cycle of length
+$2(k-1)$. If $(a_1,x_2)\notin B$, switch $(a_1,x_1),(a_2,x_2)\to(a_1,x_2),(a_2,x_1)$; now $Z_1$
+satisfies the hypothesis of the claim, $k-2$ further switches flip it, and the net result is
+$B\triangle Z$. If $(a_1,x_2)\in B$, then $Z_1$ satisfies the hypothesis already; flip it with
+$k-2$ switches (this removes $(a_1,x_2)$ and does not touch the cells $(a_1,x_1)$, $(a_2,x_2)$,
+$(a_2,x_1)$), and then switch $(a_1,x_1),(a_2,x_2)\to(a_1,x_2),(a_2,x_1)$; the net result is
+again $B\triangle Z$.
+
+(b) At every vertex, $B\triangle B^*$ has as many edges of $B\setminus B^*$ as of
+$B^*\setminus B$, so it decomposes into edge-disjoint closed trails alternating between the two
+kinds. A closed alternating trail in a bipartite graph splits at a repeated vertex into two
+closed trails of even length, each of which is again alternating (its first and last edges are
+of different kinds). Hence $B\triangle B^*$ is an edge-disjoint union of simple alternating
+cycles of lengths $2k_i$. Flip them one after another by (a); edge-disjointness keeps the
+hypothesis of (a) valid. The number of switches is $\sum_i(k_i-1)\le|B\triangle B^*|/2\le nd$.
+\end{proof}
+
+\section{Two rows of a decomposition and a first bound}\label{sec:tworow}
+
+Throughout Sections~\ref{sec:tworow}--\ref{sec:sharp}, $G$ is an $h$-regular bipartite graph on
+$n+n$ with $h\ge2$, $\hb=n-h\ge1$, $\tilde B=G^c$ is its ($\hb$-regular) complement, and
+$N_G(\cdot)$, $N_{\tilde B}(\cdot)$ denote neighbourhoods of a column or of a symbol. A
+switchable pair $g_1=(a,x)$, $g_2=(b,y)$ is fixed, with $G'$, $g_3$, $g_4$ as in
+Definition~\ref{def:switch}.
+
+A \emph{configuration} is a pair $\omega=(M_1,M_2)$ of disjoint perfect matchings of $G$; its
+\emph{weight} is $\wt(\omega)=f(G-M_1-M_2)$, the number of decompositions of $G$ whose first two
+rows are $M_1,M_2$. For a set $A$ of configurations $\wt(A)$ is the sum of the weights and
+$\PP(A)=\wt(A)/f(G)$ is the probability of $A$ for a uniformly random ordered decomposition of
+$G$. Let $\zeta=M_2^{-1}M_1$, a permutation of the columns; its cycles are the cycles of the
+$2$-regular graph $M_1\cup M_2$. We write $c\sim c'$ if the columns $c,c'$ lie in one cycle of
+$\zeta$. Put
+\[\cA=\{g_1,g_2\in M_1\},\qquad\cB=\{g_1\in M_1,\ g_2\in M_2\},\]
+and say that $\omega$ has \emph{type $\tI$} if $a\not\sim b$ and \emph{type $\tII$} if
+$a\sim b$. Let
+\[u=\wt(\cA\cap\tI),\qquad v=\wt(\cA\cap\tII),\qquad w=\wt(\cB\cap\tII).\]
+Throughout, $\Lambda'$ denotes any number with $\Lambda'\ge\Lambda_{h-2}$.
+
+\begin{fact}[one-switch principle]\label{fact:one}
+Let $\omega=(M_1,M_2)$, $i\in\{1,2\}$, and let $c\ne c'$ be columns with $M_i(c)=z$,
+$M_i(c')=z'$. Let $M_i^*$ be $M_i$ with these two entries exchanged. If the two new cells
+$(c,z')$, $(c',z)$ lie in $G$ and not in $M_{3-i}$, then $\omega^*$ (obtained by replacing $M_i$
+by $M_i^*$) is a configuration, the $(h-2)$-regular graphs $G-M_1-M_2$ and
+$G-M_1^*-M_2^*$ differ by exactly one switch, and $\wt(\omega)/\wt(\omega^*)\in[1/\Lambda',\Lambda']$.
+\end{fact}
+\begin{proof}
+The new cells are not in $M_i$, as $z\ne z'$. The graph $H=G-M_1-M_2$ contains
+$(c,z'),(c',z)$ and not $(c,z),(c',z')$, and $G-M_1^*-M_2^*$ is $H$ with these two pairs
+interchanged.
+\end{proof}
+
+\begin{lemma}[three masses]\label{lem:three}
+$\wt(\cB\cap\tI)=u$, and
+\[f(G)=h(u+v)+h(h-1)(u+w),\qquad f(G')=h(u+v)+h(h-1)(v+w).\]
+Hence
+\[r:=\frac{f(G')}{f(G)}=\frac{u+hv+(h-1)w}{hu+v+(h-1)w},\]
+and the triple defined in the same way for $(G';g_3,g_4)$ is $(u',v',w')=(v,u,w)$.
+\end{lemma}
+\begin{proof}
+(1) $f(G)=h\,\wt(\cA)+h(h-1)\wt(\cB)$: classify the decompositions of $G$ by the indices of the
+rows containing $g_1$ and $g_2$, and use the symmetry of the row labels.
+
+(2) $\wt(\cB\cap\tI)=\wt(\cA\cap\tI)$: if $a\not\sim b$, interchange $M_1$ and $M_2$ along the
+cycle of $M_1\cup M_2$ through $b$. The graph $M_1\cup M_2$, its cycles and the weight are
+unchanged, $g_1$ stays in $M_1$, and $g_2$ moves between $M_1$ and $M_2$. This is a bijection
+between $\cA\cap\tI$ and $\cB\cap\tI$.
+
+(3) Let $\cA'=\{g_3,g_4\in M_1\}$ for $G'$. Exchanging the entries of $M_1$ in the columns $a,b$
+is a bijection from $\cA$ onto $\cA'$ which preserves $G-M_1-M_2=G'-M_1'-M_2$; it replaces
+$\zeta$ by $\zeta\circ(a\,b)$, which changes whether $a$ and $b$ lie in one cycle. So $u'=v$
+and $v'=u$.
+
+(4) $w'=w$. Let $\omega\in\cB\cap\tII$ and let $Z$ be the cycle of $M_1\cup M_2$ through $a$
+and $b$; it contains $g_1$ (an edge of $M_1$) and $g_2$ (an edge of $M_2$). Removing $g_1$ and
+$g_2$ from $Z$ leaves two paths. Walking from $x$ away from $a$, the edges alternate
+$M_2,M_1,\dots$; this path cannot end at $b$, since it would have odd length, begin with an
+edge of $M_2$ and end with the edge of $M_1$ at $b$. So the two paths are $\Pi_1$ from $x$ to
+$y$ and $\Pi_2$ from $b$ to $a$. Interchange $M_1$ and $M_2$ on $\Pi_1$, add $g_3=(a,y)$ to
+$M_1$ and $g_4=(b,x)$ to $M_2$. The result is a pair of disjoint perfect matchings of $G'$ with
+union $M_1\cup M_2-\{g_1,g_2\}+\{g_3,g_4\}$ (hence with the same weight), with $g_3$ in the
+first, $g_4$ in the second, and with $a,b$ on one cycle. The same construction applied to $G'$
+is the inverse map.
+
+(5) Apply (1) and (2) to $G$ and to $G'$, and insert (3) and (4).
+\end{proof}
+
+\begin{corollary}\label{cor:three}
+Let $p_==\PP(g_1,g_2\text{ lie in the same row})=h(u+v)/f(G)$, $\ps=(h-1)p_=$ and
+$\gamma=h(h-1)u/f(G)$. Then
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $r-1=h(h-1)(v-u)/f(G)=\ps-2\gamma$, and $r\le1+\ps$;
+\item $\gamma\le1-p_=$ and $\gamma\le u/(u+w)$;
+\item if $v\le u$ then $r\le1$ and $r\ge\dfrac{h-1}{h+1}\cdot\dfrac{v+w}{u+w}$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(i) is immediate from Lemma~\ref{lem:three}. (ii) $f(G)\ge h(u+v)+h(h-1)u$ and
+$f(G)\ge h(h-1)(u+w)$. (iii) $u+hv+(h-1)w\ge(h-1)(v+w)$ and $hu+v+(h-1)w\le(h+1)(u+w)$.
+\end{proof}
+
+\begin{lemma}[exchangeability of the rows]\label{lem:rowex}
+Conditionally on $M_1$, every cell $(c,z)\in G-M_1$ lies in $M_2$ with probability $1/(h-1)$.
+\end{lemma}
+\begin{proof}
+Given $M_1$, the rows $M_2,\dots,M_h$ form a uniformly random ordered decomposition of
+$G-M_1$; the cell lies in exactly one of them and the $h-1$ labels are symmetric.
+\end{proof}
+
+On $\cA$ let $\mathrm{swap}_0$ exchange the entries of $M_2$ in the columns $a$ and $b$. Call
+$\omega\in\cA$ \emph{blocked} if $(a,M_2(b))\notin G$ or $(b,M_2(a))\notin G$.
+
+\begin{lemma}\label{lem:swap0}
+\textup{(i)} $\mathrm{swap}_0$ is an involution of the unblocked part of $\cA$, it changes the
+type, and it satisfies the hypotheses of Fact~\ref{fact:one}.
+\textup{(ii)} $\wt(\cA\cap\{\mathrm{blocked}\})\le\psi\,(u+v)$ with $\psi=2\hb/(h-1)$.
+\end{lemma}
+\begin{proof}
+(i) The new cells are not in $M_1$: $(a,M_2(b))\in M_1$ would mean $M_2(b)=x$, but
+$(b,x)\notin G$; likewise for the other cell. The image is unblocked because its new cells
+would be the old cells of $M_2$. The permutation $\zeta$ is replaced by $(a\,b)\zeta$, which
+changes whether $a\sim b$. (ii) Blocked means $M_2(b)\in N_{\tilde B}(a)$ or
+$M_2(a)\in N_{\tilde B}(b)$: at most $2\hb$ prescribed cells of $M_2$, each of conditional
+probability $1/(h-1)$ given $\cA$ by Lemma~\ref{lem:rowex}.
+\end{proof}
+
+\begin{corollary}\label{cor:alpha}
+$v\le\Lambda'u+\psi(u+v)$ and $u\le\Lambda'v+\psi(u+v)$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:swap0}(i) and Fact~\ref{fact:one}, the unblocked parts of $\cA\cap\tI$ and
+$\cA\cap\tII$ have weights within a factor $\Lambda'$ of each other; add the blocked part.
+\end{proof}
+
+\begin{theorem}[first bound]\label{thm:first}
+For $(2n+1)/3<h\le n$, every $h$-regular bipartite graph on $n+n$ and every switchable pair,
+$\ps\le2\hb+3\sqrt n$. Consequently $\Lambda_h\le1+2(n-h)+3\sqrt n$.
+\end{theorem}
+\begin{proof}
+Let $\Sigma_h$ be the supremum of $\ps$ over all $h$-regular graphs and switchable pairs, and
+$T_h=2(n-h)+3\sqrt n$. By Corollary~\ref{cor:three}(i) applied to $G$ and to $G'$,
+$\Lambda_j\le1+\Sigma_j$ for all $j$.
+
+\emph{Base.} Trivially $\Sigma_j\le j-1$, and $j-1\le2(n-j)\le T_j$ for $j\le(2n+1)/3$. This
+covers two consecutive degrees.
+
+\emph{Step.} Let $h>(2n+1)/3$, so that $\psi<1$, and assume $\Sigma_{h-2}\le T_{h-2}=T_h+4$.
+Take $\Lambda'=1+\Sigma_{h-2}$ and $A=1+\Lambda'\le T_h+6$. By Corollary~\ref{cor:alpha},
+$(1-\psi)(u+v)\le(1+\Lambda')u$, that is $\ps(1-\psi)\le A\gamma\le A(1-\ps/(h-1))$ by
+Corollary~\ref{cor:three}(ii). Hence $\ps\le A/(1-\psi+A/(h-1))$, which is increasing in $A$;
+so we may put $A=T_h+6$. The bound is at most $A-6=T_h$ if and only if
+$6+(A-6)\psi\le(A-6)A/(h-1)$, that is $(A-6)(A-2\hb)\ge6(h-1)$. Now $A-6\ge3\sqrt n$ and
+$A-2\hb\ge3\sqrt n$, so the left side is at least $9n$.
+\end{proof}
+
+\section{The second exchange and bounded switch ratios}\label{sec:bounded}
+
+On $\cB$ put $z=M_1(b)$, $c_x=M_2^{-1}(x)$ and $q=M_2^{-1}(z)$. Then $c_x\notin\{a,b\}$ (as
+$M_1(a)=x$ and $M_2(b)=y$), $q\ne b$ (as $z\ne y$), $q\ne c_x$ (as $z\ne x$), while $q=a$ is
+possible; and $\zeta(a)=c_x$, $\zeta(b)=q$. Let $\mathrm{swap}_1$ exchange the entries of $M_2$ in
+the columns $c_x$ and $q$, so that $x$ moves to the column $q$ and $z$ to the column $c_x$.
+Define the blocking events
+\[\cX_1=\{(c_x,z)\notin G\},\qquad\cX_{23}=\{(q,x)\notin G\text{ or }q=a\},\qquad
+\cU=\cB\setminus(\cX_1\cup\cX_{23}).\]
+
+\begin{lemma}\label{lem:swap1}
+$\mathrm{swap}_1$ is an involution of $\cU$, it changes the type, and it satisfies the
+hypotheses of Fact~\ref{fact:one}. Hence $\wt(\cU\cap\tI)\le\Lambda'\wt(\cU\cap\tII)\le\Lambda'w$
+and $\wt(\cU)\le(1+\Lambda')w$.
+\end{lemma}
+\begin{proof}
+On $\cU$ the new cells $(c_x,z)$ and $(q,x)$ are in $G$; $(c_x,z)\notin M_1$ since
+$M_1^{-1}(z)=b\ne c_x$, and $(q,x)\notin M_1$ since $q\ne a$. The column $b$ is untouched, so
+the image is in $\cB$. In the image $z$ is unchanged and the pair $(c_x,q)$ becomes $(q,c_x)$;
+its new cells would be the old cells $(q,z),(c_x,x)\in M_2\subset G$, and $c_x\ne a$; so the
+image is in $\cU$ and $\mathrm{swap}_1$ undoes itself. The permutation $\zeta$ is replaced by
+$(c_x\,q)\zeta$: if $a\sim b$, the cycle $a\to c_x\to\dots\to b\to q\to\dots\to a$ splits into
+$a\to q\to\dots\to a$ and $b\to c_x\to\dots\to b$; conversely two cycles merge.
+\end{proof}
+
+\begin{lemma}[odds]\label{lem:odds}
+Assume $n-3\hb-5>0$ and put $\kappa=\Lambda'(\hb+1)/(n-3\hb-5)$. Then
+$\wt(\cU)\ge\wt(\cB)/(1+\kappa)^2$.
+\end{lemma}
+\begin{proof}
+\emph{First map.} Let $\omega\in\cX_1$. For a column $c''$ with $t=M_2(c'')$, exchange the
+entries of $M_2$ in the columns $c_x$ and $c''$. Call $c''$ admissible if
+$c''\notin\{a,b,c_x,q\}$, $(c'',x)\in G$, $(c_x,t)\in G$, $t\ne M_1(c_x)$ and $(c'',z)\in G$. The
+non-admissible columns are the four listed ones, at most $\hb$ with $c''\in N_{\tilde B}(x)$,
+at most $\hb$ with $t\in N_{\tilde B}(c_x)$, one with $t=M_1(c_x)$, and at most $\hb$ with
+$c''\in N_{\tilde B}(z)$; so at least $n-3\hb-5$ columns are admissible. The cell $(c'',x)$ is
+not in $M_1$ because $c''\ne a$. By Fact~\ref{fact:one}, $\wt(\omega)\le\Lambda'\wt(\omega^*)$.
+The image $\omega^*$ is in $\cB$, since the column $b$ and $M_1$ are untouched. For $\omega^*$
+the symbol $z$ is the same and the column of $x$ in the second row is $c''$, with
+$(c'',z)\in G$; so $\omega^*\notin\cX_1$. The column of $z$ in the second row is still $q$,
+because $q\notin\{c_x,c''\}$; so $\omega^*\in\cX_{23}$ if and only if $\omega\in\cX_{23}$. Given
+$\omega^*$, the column $c''$ is known, and $\omega$ is determined by $c_x$, which satisfies
+$(c_x,z)\notin G$: there are at most $\hb$ preimages. Summing the weights over the pairs
+$(\omega,c'')$ we get, for $E\in\{\cX_{23},\cB\setminus\cX_{23}\}$,
+\[(n-3\hb-5)\,\wt(\cX_1\cap E)\le\Lambda'\,\hb\,\wt(E\setminus\cX_1).\]
+
+\emph{Second map.} Let $\omega\in\cX_{23}$. For a column $c'''$ with $t'=M_2(c''')$, exchange
+the entries of $M_2$ in the columns $q$ and $c'''$. Call $c'''$ admissible if
+$c'''\notin\{a,b,c_x,q\}$, $(c''',z)\in G$, $(q,t')\in G$, $t'\ne M_1(q)$ and $(c''',x)\in G$; at
+least $n-3\hb-5$ columns are admissible. The cell $(c''',z)$ is not in $M_1$ because
+$c'''\ne b$. The image is in $\cB$; the column of $z$ in its second row is $c'''$, with
+$(c''',x)\in G$ and $c'''\ne a$, so $\omega^*\notin\cX_{23}$; the column of $x$ is still $c_x$
+and $z$ is the same, so $\omega^*\in\cX_1$ if and only if $\omega\in\cX_1$. Given $\omega^*$,
+$\omega$ is determined by $q\in N_{\tilde B}(x)\cup\{a\}$: at most $\hb+1$ preimages. So for
+$E\in\{\cX_1,\cB\setminus\cX_1\}$,
+\[(n-3\hb-5)\,\wt(\cX_{23}\cap E)\le\Lambda'(\hb+1)\,\wt(E\setminus\cX_{23}).\]
+
+\emph{Conclusion.} Summing the second inequality over the two choices of $E$ gives
+$\wt(\cB\setminus\cX_{23})\ge\wt(\cB)/(1+\kappa)$. The first inequality with
+$E=\cB\setminus\cX_{23}$ gives $\wt(\cU)\ge\wt(\cB\setminus\cX_{23})/(1+\kappa)$.
+\end{proof}
+
+\begin{corollary}\label{cor:z}
+$w/(u+w)\ge1/K_h$, where $K_h=(1+\Lambda')(1+\kappa)^2$.
+\end{corollary}
+\begin{proof}
+$\wt(\cB)=u+w$ by Lemma~\ref{lem:three}; combine Lemmas~\ref{lem:swap1} and~\ref{lem:odds}.
+\end{proof}
+
+\begin{theorem}[recursion]\label{thm:rec}
+Let $\psi=2\hb/(h-1)$, $n-3\hb-5>0$, $\Lambda'\ge\Lambda_{h-2}$, and $\kappa$, $K_h$ as above. If
+$1-2\psi+(\Lambda'-1)/K_h>0$, then
+\[\Lambda_h\le\frac{h+1}{h-1}\cdot\frac{\Lambda'}{1-2\psi+(\Lambda'-1)/K_h}.\]
+\end{theorem}
+\begin{proof}
+Fix $G$ and a switchable pair. Under the exchange of $G$ and $G'$ the triple $(u,v,w)$ becomes
+$(v,u,w)$ and the hypotheses are the same, so we may assume $v\le u$; then $r\le1$ and it
+suffices to bound $1/r$. By Corollary~\ref{cor:alpha},
+$u\le\Lambda'v+\psi(u+v)\le\Lambda'v+2\psi u$, so $v\ge(1-2\psi)u/\Lambda'$. With
+$z_0=w/(u+w)$,
+\[\frac{v+w}{u+w}\ge\frac{(1-2\psi)(1-z_0)}{\Lambda'}+z_0,\]
+which is non-decreasing in $z_0$ because $\Lambda'\ge1$. By Corollary~\ref{cor:z} it is at
+least $[(1-2\psi)(1-1/K_h)+\Lambda'/K_h]/\Lambda'\ge[1-2\psi+(\Lambda'-1)/K_h]/\Lambda'$. Apply
+Corollary~\ref{cor:three}(iii).
+\end{proof}
+
+\begin{theorem}[bounded ratios]\label{thm:three}
+For $n\ge10^{20}$ and every $h\ge n-n^{3/5}/4$, $\Lambda_h\le3$.
+\end{theorem}
+\begin{proof}
+Let $D_0=n^{3/5}/3$, $h_0=\lceil n-D_0\rceil$ and $y_0=D_0^2/n=n^{1/5}/9$. All degrees below
+are at least $h_0$. The following numerical inequalities hold for $n\ge10^{20}$:
+\begin{enumerate}[label=\textup{(N\arabic*)},leftmargin=3em]
+\item $h_0-1>(2n+1)/3$;
+\item $1+2D_0+3\sqrt n\le2.1D_0$, that is $3\sqrt n+1\le0.1D_0$;
+\item $2\hb/(h-1)\le2.05D_0/n$ and $(h+1)/(h-1)\le1+2.1/n$ for $h\ge h_0$;
+\item $(\hb+1)/(n-3\hb-5)\le\theta_0:=1.05D_0/n$ for $\hb\le D_0$;
+\item $(1+2.205y_0)^2\le5.3y_0^2$, that is $y_0\ge10.3$;
+\item $4.1D_0/n\le0.2\,n^2/(10.6D_0^4)$, that is $D_0^5\le n^3/217.3$ (here $D_0^5=n^3/243$);
+\item $2.1/n\le0.01\,n^2/(10.6D_0^4)$;
+\item $2(0.97n^{2/5}+16\ln n)+2\le2n^{2/5}\le n^{3/5}/12$;
+\item $(1+0.01g)/(1+0.8g)\le1-g/2$ for $0\le g\le\frac12$.
+\end{enumerate}
+By (N1), (N2) and Theorem~\ref{thm:first}, $\Lambda_{h_0},\Lambda_{h_0+1}\le\Lambda^0:=2.1D_0$.
+Let $g(L)=1/(2(1+\theta_0L)^2)$ and define $L_{h_0}=L_{h_0+1}=\Lambda^0$ and
+$L_h=\max\big(3,\,L_{h-2}(1-g(L_{h-2})/2)\big)$ for $h\ge h_0+2$. We claim that
+$\Lambda_h\le L_h$ for all $h\ge h_0$.
+
+Let $h\ge h_0+2$ and $\Lambda'=L_{h-2}\in[3,\Lambda^0]$; by induction $\Lambda'\ge\Lambda_{h-2}$.
+By (N4), $\kappa\le\theta_0\Lambda'$, and since $(\Lambda'-1)/(\Lambda'+1)\ge\frac12$,
+\[\frac{\Lambda'-1}{K_h}\ge\frac1{2(1+\kappa)^2}\ge g(\Lambda')\ge g(\Lambda^0)\ge\frac{n^2}{10.6D_0^4},\]
+the last step by (N5), as $\theta_0\Lambda^0=2.205y_0$. By (N3), (N6) and (N7),
+$2\psi\le0.2\,g(\Lambda')$ and $(h+1)/(h-1)\le1+0.01g(\Lambda')$. Theorem~\ref{thm:rec} and
+(N9) give $\Lambda_h\le\Lambda'(1+0.01g)/(1+0.8g)\le\Lambda'(1-g/2)$ with $g=g(\Lambda')$. This
+proves the claim.
+
+It remains to count steps. While $\theta_0L\ge1$ we have $g(L)\ge1/(8\theta_0^2L^2)$, and since
+$(1-g/2)^2\le1-g/2$, $L^2$ decreases by at least $L^2g/2\ge1/(16\theta_0^2)$ in each double
+step; so this phase has at most $16(\theta_0\Lambda^0)^2\le78D_0^4/n^2<0.97n^{2/5}$ double
+steps. Once $\theta_0L\le1$ we have $g\ge\frac18$, so $L$ decreases by the factor
+$\frac{15}{16}$ in each double step, starting from at most $1/\theta_0\le n$: after at most
+$16\ln n$ double steps $L=3$, and it stays there. By (N8), $L_h=3$ for all
+$h\ge h_0+2n^{2/5}$, and $n^{3/5}/3-2n^{2/5}-1\ge n^{3/5}/4$.
+\end{proof}
+
+\section{Sharp switch ratios}\label{sec:sharp}
+
+\begin{lemma}[pattern bound]\label{lem:pattern}
+Let $\cP$ be a set of $m_0\le20$ cells, each prescribed to lie in $M_1$ or in $M_2$, and
+assume $n_1:=n-2\hb-23>0$. Then $\PP(\cP)\le(\Lambda'/n_1)^{m_0}$.
+\end{lemma}
+\begin{proof}
+We use induction on $m_0$. Take a cell $(c,z)$ of $\cP$, prescribed in row $i$. For
+$\omega\in\cP$ and a column $c''$ with $t=M_i(c'')$, exchange the entries of $M_i$ in the
+columns $c$ and $c''$. Call $c''$ admissible if it is not the column of a cell of $\cP$
+prescribed in row $i$, and $(c'',z)$ and $(c,t)$ lie in $G-M_{3-i}$; at least
+$n-m_0-2\hb-2$ columns are admissible. By Fact~\ref{fact:one} the image $\omega^*$ is a
+configuration with $\wt(\omega)\le\Lambda'\wt(\omega^*)$. It satisfies the prescriptions of
+$\cP\setminus\{(c,z)\}$: the other cells of $\cP$ in row $i$ are in other columns, and row
+$3-i$ is untouched. The map $(\omega,c'')\mapsto\omega^*$ is injective, since
+$c''=(M_i^*)^{-1}(z)$. Hence
+$(n-m_0-2\hb-2)\,\PP(\cP)\le\Lambda'\,\PP(\cP\setminus\{(c,z)\})$.
+\end{proof}
+
+\subsection*{The exchanges $\mathrm{swap}_k$}
+On $\cA$ put, for $k\ge0$,
+\[p_k=\zeta^k(a),\quad q_k=\zeta^k(b),\quad s_k=M_1(p_k),\quad t_k=M_1(q_k),\]
+so that $s_0=x$, $t_0=y$, and put $s_{-1}=M_2(a)$, $t_{-1}=M_2(b)$; then $M_2(p_k)=s_{k-1}$ and
+$M_2(q_k)=t_{k-1}$ for all $k\ge0$. Let
+\[\cD_k=\{p_0,\dots,p_k,q_0,\dots,q_k\text{ are }2k+2\text{ distinct columns}\}.\]
+The map $\mathrm{swap}_k$ exchanges the entries of $M_2$ in the columns $p_k$ and $q_k$; its
+new cells are $(p_k,t_{k-1})$ and $(q_k,s_{k-1})$. Let
+\[\cF_k=\cD_k\cap\{(p_k,t_{k-1})\notin G\text{ or }(q_k,s_{k-1})\notin G\}.\]
+We call $k$ \emph{good} for $\omega$ if $\cD_k$ holds and $\cF_k$ does not; $k(\omega)$ is the
+least good $k<4$, and $\rest=\{\omega\in\cA:\text{no }k<4\text{ is good}\}$. For $k=0$ this is the
+map $\mathrm{swap}_0$ of Section~\ref{sec:tworow}.
+
+\begin{lemma}\label{lem:inv}
+The map $\omega\mapsto\mathrm{swap}_{k(\omega)}(\omega)$ is an involution of
+$\cA\setminus\rest$; it preserves $k(\cdot)$, changes the type, and satisfies the hypotheses of
+Fact~\ref{fact:one}.
+\end{lemma}
+\begin{proof}
+Let $k=k(\omega)$. The new cells are not in $M_1$: for $k\ge1$, $(p_k,t_{k-1})\in M_1$ if and
+only if $p_k=q_{k-1}$, which is excluded by $\cD_k$, and likewise for the other cell; for
+$k=0$ see Lemma~\ref{lem:swap0}. The new second row $M_2^*$ differs from $M_2$ only in the
+columns $p_k,q_k$, and $\zeta^*=(p_k\,q_k)\zeta$ differs from $\zeta$ only at $p_{k-1}$ and
+$q_{k-1}$ (for $k\ge1$). By $\cD_k$, $(\zeta^*)^j(a)=p_j$ and $(\zeta^*)^j(b)=q_j$ for $j<k$,
+while $(\zeta^*)^k(a)=q_k$ and $(\zeta^*)^k(b)=p_k$. So the events $\cD_j$ and $\cF_j$ for
+$j<k$, which involve only $M_1$, $G$ and the entries of $M_2$ in the columns $p_j,q_j$ with
+$j<k$, are unchanged; $\cD_k$ holds for $\omega^*$; and the new cells of $\mathrm{swap}_k$ for
+$\omega^*$ are the old cells of $M_2$. Hence $k(\omega^*)=k$ and the map undoes itself. For
+the type: in $\zeta$, $a\sim p_k$ and $b\sim q_k$; left multiplication by $(p_k\,q_k)$ changes
+whether $p_k$ and $q_k$ share a cycle; and in $\zeta^*$, $a\sim q_k$ and $b\sim p_k$.
+\end{proof}
+
+\begin{lemma}[structure of the rest]\label{lem:struct}
+$\cD_0$ and $\cD_1$ always hold on $\cA$. For $k\in\{2,3\}$, given $\cD_{k-1}$, the event
+$\cD_k$ fails if and only if
+\[\cC_k=\{M_2(a)\in\{s_{k-1},t_{k-1}\}\text{ or }M_2(b)\in\{s_{k-1},t_{k-1}\}\}\]
+holds. Hence $\rest\subset\cR_a\cup\cR_b\cup\cR_c$ with
+\[\cR_a=\cF_0\cap\cF_1\cap\cF_2\cap\cF_3,\qquad\cR_b=\cF_0\cap\cF_1\cap\cF_2\cap\cC_3,\qquad
+\cR_c=\cF_0\cap\cF_1\cap\cC_2 .\]
+\end{lemma}
+\begin{proof}
+$p_1=b$ would mean $M_2(b)=x$, which is impossible since $(b,x)\notin G$; likewise $q_1\ne a$.
+Also $p_1\ne a$ and $q_1\ne b$ because $M_1,M_2$ are disjoint, and $p_1\ne q_1$. Given
+$\cD_{k-1}$: if $p_k\in\{p_j,q_j\}$ with $1\le j\le k-1$ then $p_{k-1}\in\{p_{j-1},q_{j-1}\}$, a
+contradiction; $p_k=q_k$ is impossible; and the same holds for $q_k$. So $\cD_k$ fails if and
+only if $p_k\in\{a,b\}$ or $q_k\in\{a,b\}$, which is $\cC_k$. If no $k<4$ is good, then
+$\cF_0$ and $\cF_1$ hold; then $\cC_2$ holds (case $\cR_c$) or $\cF_2$ holds; in the latter
+case $\cC_3$ holds (case $\cR_b$) or $\cF_3$ holds (case $\cR_a$).
+\end{proof}
+
+\begin{lemma}[rest term]\label{lem:rest}
+If $1\le\hb\le n/8$ and $n\ge184$, then
+\[\xi:=h(h-1)\,\PP(\rest)\le C_0'\,\Lambda'^{13}\Big(\frac{\hb^4}{n^4}+\frac{\hb^2}{n^3}\Big)\]
+for an absolute constant $C_0'$.
+\end{lemma}
+\begin{proof}
+We bound $\PP(\cR_a)$, $\PP(\cR_b)$, $\PP(\cR_c)$ by a union bound over patterns of prescribed
+cells, each pattern being bounded by Lemma~\ref{lem:pattern}; and $h(h-1)\le n^2$. Note that
+$n_1\ge3n/4-23\ge n/2$, and that $\Lambda'n/n_1\ge1$; the latter allows us to bound a pattern
+with fewer cells, and correspondingly fewer free choices, by the largest case.
+
+The constrained choices are as follows. $\cF_0$: either $t_{-1}\in N_{\tilde B}(a)$, with the
+cell $(b,t_{-1})\in M_2$, or $s_{-1}\in N_{\tilde B}(b)$, with the cell $(a,s_{-1})\in M_2$;
+in total $2\hb$ choices. We write $(e_0,z_0)$ for this cell, so that $e_0\in\{a,b\}$.
+$\cF_1$: $p_1\in N_{\tilde B}(y)$ or $q_1\in N_{\tilde B}(x)$; at most $2\hb n$ choices of
+$(p_1,q_1)$. $\cF_k$ for $k=2,3$, given $s_{k-1},t_{k-1}$: $p_k\in N_{\tilde B}(t_{k-1})$ or
+$q_k\in N_{\tilde B}(s_{k-1})$; at most $2\hb n$ choices of $(p_k,q_k)$.
+
+\emph{The event $\cR_a$.} It prescribes $13$ cells, which are distinct by $\cD_3$ and the
+disjointness of $M_1,M_2$: $g_1,g_2$; the cell $(e_0,z_0)$; $(p_1,x),(q_1,y)\in M_2$;
+$(p_1,s_1),(q_1,t_1)\in M_1$; $(p_2,s_1),(q_2,t_1)\in M_2$; $(p_2,s_2),(q_2,t_2)\in M_1$;
+$(p_3,s_2),(q_3,t_2)\in M_2$. The number of patterns is at most
+$2\hb\cdot2\hb n\cdot n^2\cdot2\hb n\cdot n^2\cdot2\hb n=16\hb^4n^7$, where the factors $n^2$
+count $(s_1,t_1)$ and $(s_2,t_2)$. Hence
+$h(h-1)\PP(\cR_a)\le16\Lambda'^{13}\hb^4n^9/n_1^{13}$.
+
+\emph{The event $\cR_b$.} Here $\cD_2$ holds, and $\cC_3$ says that $(e,\sigma)\in M_2$ for
+some $e\in\{a,b\}$ and $\sigma=M_1(\varpi)$ with $\varpi\in\{p_2,q_2\}$. There are four combinations
+$(e,\varpi)$; we fix one, and the count below is the same for each. The base cells are the eight
+cells $g_1,g_2$; $(p_1,x),(q_1,y)\in M_2$; $(p_1,s_1),(q_1,t_1)\in M_1$;
+$(p_2,s_1),(q_2,t_1)\in M_2$, with at most $2\hb n\cdot n^2\cdot2\hb n=4\hb^2n^4$ choices. The
+further cells are $(\varpi,\sigma)\in M_1$, $(e,\sigma)\in M_2$ and the cell $(e_0,z_0)$; they are
+distinct from the base cells, because $a,b\notin\{p_1,q_1,p_2,q_2\}$ by $\cD_2$.
+\begin{itemize}[leftmargin=2em]
+\item If $e_0\ne e$: $11$ cells; the further choices are $\hb$ for $z_0$ and $n$ for $\sigma$;
+so there are at most $4\hb^3n^5$ patterns, each of probability at most $(\Lambda'/n_1)^{11}$.
+\item If $e_0=e$: the cell $(e_0,z_0)$ is the cell $(e,\sigma)$, so $\sigma=z_0$ has $\hb$
+choices; $10$ cells and at most $4\hb^3n^4$ patterns, each of probability at most
+$(\Lambda'/n_1)^{10}$.
+\end{itemize}
+Each of the two cases contributes at most $4\hb^3n^5(\Lambda'/n_1)^{11}$. Summing over the two
+cases and the four combinations, $h(h-1)\PP(\cR_b)\le32\Lambda'^{11}\hb^3n^7/n_1^{11}$.
+
+\emph{The event $\cR_c$.} Here $\cC_2$ says that $(e,\sigma)\in M_2$ for some $e\in\{a,b\}$ and
+$\sigma=M_1(\varpi)$ with $\varpi\in\{p_1,q_1\}$. Fix one of the four combinations $(e,\varpi)$. Let
+$\bar\varpi$ be the other one of $p_1,q_1$; let $\chi(\varpi)=x$ if $\varpi=p_1$ and $\chi(\varpi)=y$ if
+$\varpi=q_1$, so that $(\varpi,\chi(\varpi))\in M_2$; and say that $\cF_1$ is realised through $p_1$ if
+$p_1\in N_{\tilde B}(y)$ and through $q_1$ if $q_1\in N_{\tilde B}(x)$. The cells
+$g_1,g_2$, $(\varpi,\chi(\varpi))\in M_2$, $(\varpi,\sigma)\in M_1$, $(e,\sigma)\in M_2$ are always
+prescribed. There are four sub-cases.
+\begin{enumerate}[leftmargin=2em]
+\item $e_0\ne e$ and $\cF_1$ realised through $\varpi$: add the cell $(e_0,z_0)$; $6$ cells; the
+choices are $\hb$ for $z_0$, $\hb$ for $\varpi$, $n$ for $\sigma$: $\hb^2n$ patterns.
+\item $e_0\ne e$ and $\cF_1$ realised through $\bar\varpi$: add $(e_0,z_0)$ and
+$(\bar\varpi,\chi(\bar\varpi))\in M_2$; $7$ cells; the choices are $\hb$ for $z_0$, $n$ for $\varpi$,
+$\hb$ for $\bar\varpi$, $n$ for $\sigma$: $\hb^2n^2$ patterns.
+\item $e_0=e$ (so $\sigma=z_0$) and $\cF_1$ realised through $\varpi$: $5$ cells; the choices are
+$\hb$ for $\sigma$ and $\hb$ for $\varpi$: $\hb^2$ patterns.
+\item $e_0=e$ and $\cF_1$ realised through $\bar\varpi$: add $(\bar\varpi,\chi(\bar\varpi))$; $6$ cells;
+the choices are $\hb$ for $\sigma$, $n$ for $\varpi$, $\hb$ for $\bar\varpi$: $\hb^2n$ patterns.
+\end{enumerate}
+In a sub-case with $m_0$ cells there are at most $\hb^2n^{m_0-5}$ patterns, so its probability
+is at most $\hb^2n^{m_0-5}(\Lambda'/n_1)^{m_0}\le\hb^2n^2(\Lambda'/n_1)^7$. Summing over the four
+combinations and the four sub-cases, $h(h-1)\PP(\cR_c)\le16\Lambda'^7\hb^2n^4/n_1^7$.
+
+With $n_1\ge n/2$ and $\hb^3/n^4\le\hb^4/n^4+\hb^2/n^3$ the lemma follows.
+\end{proof}
+
+\begin{proposition}\label{prop:pair}
+$|r-1|\le(\Lambda'-1)\gamma+\xi$, and $\gamma\le1-1/K_h$.
+\end{proposition}
+\begin{proof}
+By Corollary~\ref{cor:three}(i), $r-1=-h(h-1)[\wt(\cA\cap\tI)-\wt(\cA\cap\tII)]/f(G)$. Pair the
+configurations of $\cA\setminus\rest$ by the involution of Lemma~\ref{lem:inv}: each pair
+consists of a configuration $\omega_{\tI}$ of type $\tI$ and one $\omega_{\tII}$ of type
+$\tII$, with $|\wt(\omega_{\tI})-\wt(\omega_{\tII})|\le(\Lambda'-1)\wt(\omega_{\tI})$ by
+Fact~\ref{fact:one}, and the $\omega_{\tI}$ are distinct elements of $\cA\cap\tI$. The unpaired
+configurations are those of $\rest$. Finally
+$\gamma\le u/(u+w)\le1-1/K_h$ by Corollaries~\ref{cor:three}(ii) and~\ref{cor:z}.
+\end{proof}
+
+\begin{theorem}[sharp switch ratio]\label{thm:sharp}
+There is an absolute constant $C_2$ such that for $n\ge10^{20}$, every $d\ge1$ with
+$d+25\ln n\le n^{3/5}/4$, every regular bipartite graph $G$ on $n+n$ of degree $h\ge n-d$ and
+every switch $G\to G'$,
+\[\Big|\frac{f(G')}{f(G)}-1\Big|\le\varrho_d:=C_2\Big(\frac{(d+25\ln n)^4}{n^4}+\frac{(d+25\ln n)^2}{n^3}\Big)+n^{-3}.\]
+\end{theorem}
+\begin{proof}
+Let $\nu_j=\Lambda_j-1$. Applying Proposition~\ref{prop:pair} to $(G;g_1,g_2)$ and to
+$(G';g_3,g_4)$ we get $\nu_j\le(1-1/K_j)\nu_{j-2}+\sup\xi$, the supremum being over graphs of
+degree $j$. For $j-2\ge n-n^{3/5}/4$ take $\Lambda'=\Lambda_{j-2}\le3$
+(Theorem~\ref{thm:three}). Then $\kappa\le3(n-j+1)/(n-3(n-j)-5)\le0.012$, so
+$K_j=4(1+\kappa)^2\le4.1$, and by Lemma~\ref{lem:rest}
+$\xi\le3^{13}C_0'\big((n-j)^4/n^4+(n-j)^2/n^3\big)$. Put $d_1=d+25\ln n$ and
+$E=d_1^4/n^4+d_1^2/n^3$. Then $\nu_j\le0.757\,\nu_{j-2}+C_1E$ for all $j\ge n-d_1+2$. Iterate
+this $J=\lceil12\ln n\rceil$ times downwards from $h\ge n-d$; all degrees visited are at least
+$h-2J\ge n-d_1$. Starting from $\nu\le2$ we obtain
+$\nu_h\le2\cdot0.757^J+4.2\,C_1E\le n^{-3}+C_2E$, since
+$2\cdot0.757^{12\ln n}=2n^{-3.34}\le n^{-3}$ and $\sum_{i\ge0}0.757^i\le4.2$.
+\end{proof}
+
+\begin{corollary}[flatness]\label{cor:flat}
+Let $n\ge10^{20}$ and $1\le d\le n^{3/5}/4-25\ln n$, and put $\delta_d=(1+\varrho_d)^{nd}-1$.
+Then
+\[\max_{B\in\cG_d}f(B^c)\le(1+\delta_d)\min_{B\in\cG_d}f(B^c),\]
+and consequently
+\[(1+\delta_d)^{-1}\le\frac{L(n,n)\,N_d}{L(d,n)\,L(n-d,n)}\le1+\delta_d .\]
+Moreover $\delta_d=O(n^{-1/4})$ uniformly for $1\le d\le\lceil n^{0.55}\rceil$.
+\end{corollary}
+\begin{proof}
+A switch of $B$ is a switch of the $(n-d)$-regular graph $B^c$, so the first claim follows from
+Theorem~\ref{thm:sharp} and Lemma~\ref{lem:paths}. Let $f_{\min}=\min_Bf(B^c)$. By
+Proposition~\ref{prop:dual}, $f_{\min}L(d,n)\le L(n,n)\le(1+\delta_d)f_{\min}L(d,n)$ and
+$f_{\min}N_d\le L(n-d,n)\le(1+\delta_d)f_{\min}N_d$; divide. For $d\le\lceil n^{0.55}\rceil$ we have
+$d_1=d+25\ln n\le2n^{0.55}$ and
+$nd\,\varrho_d\le C(n^{1.55}n^{-1.8}+n^{1.55}n^{-1.9})+n^{-1.45}=O(n^{-1/4})$.
+\end{proof}
+
+\section{Rectangles far from squares: setting and exact identities}\label{sec:setting}
+
+Sections~\ref{sec:setting}--\ref{sec:thmC} prove the following.
+
+\begin{theorem}\label{thm:C}
+There are absolute constants $C_*$ and $n_0$ such that for $n\ge n_0$ and
+$\lceil n/2\rceil\le k\le n-n^{0.55}$,
+\[\big|\ln L(k,n)-\ln\Phi(k,n)\big|\le C_*\frac n{(n-k)^2}+C_*\frac{\ln n}n .\]
+\end{theorem}
+
+\begin{theorem}[one row]\label{thm:Crow}
+There are absolute constants $C_6$ and $n_0$ such that for $n\ge n_0$,
+$n/2\le m\le n-n^{0.55}$ and $d=n-m$,
+\[\Big|\ln\frac{L(m+1,n)}{L(m,n)}-\ln F(n,m)+\frac12-\frac1{3n}\Big|\le C_6\frac n{d^3},
+\qquad F(n,m)=n!\,d^{2n}\frac{(dn-n)!}{(dn)!}.\]
+\end{theorem}
+Note that $\Phi_0(k,n)=\prod_{m<k}F(n,m)$, because $\prod_{m<k}(n-m)^{2n}=(n!/(n-k)!)^{2n}$ and
+$\prod_{m<k}((n-m)n-n)!/((n-m)n)!=((n-k)n)!/(n^2)!$.
+
+In Sections~\ref{sec:setting}--\ref{sec:thmC} we consider rectangles with $m$ rows, indexed by
+$[m]$, and put
+\[d=n-m,\qquad\alpha=\frac mn,\qquad\lambda=\frac nd,\qquad\rho=\frac md=\lambda-1 .\]
+For a rectangle $R$, $U_{cs}$ is the event that the symbol $s$ occurs in the column $c$. The
+\emph{leftover graph} $B_R$ is the bipartite graph in which $(c,s)$ is an edge if and only if
+$s$ does not occur in the column $c$; it is $d$-regular, and it is the complement of the
+support of $R$.
+
+\subsection{The measures $\PP_J$}
+For $0\le J\le n$ let
+\[\Omega_J=\{m\times n\text{ Latin rectangles }R:\ R[r,i]\ne i\text{ for all rows }r\text{ and all }i<J\},\]
+that is, the rectangles for which the cells $(i,i)$, $i<J$, are edges of $B_R$. Let
+$N^{(J)}=|\Omega_J|$ and let $\PP_J$ be the uniform measure on $\Omega_J$. An index $i$ is
+\emph{matched} (for $J$) if $i<J$ and \emph{free} if $i\ge J$. We have $N^{(0)}=L(m,n)$ and
+\begin{equation}\label{eq:ends}n!\,N^{(n)}=L(m+1,n):\end{equation}
+count the pairs ($R$, appended row $\pi$); relabelling the symbols by $\pi^{-1}$ maps the
+rectangles to which $\pi$ can be appended onto $\Omega_n$.
+
+\emph{Symmetries.} A pair $(\pi,\pi')$ of permutations of $\{0,\dots,n-1\}$ acts on rectangles
+by $((\pi,\pi')R)[r,\pi(c)]=\pi'(R[r,c])$. If $\pi$ preserves $\{i<J\}$ and $\pi'=\pi$ on
+$\{i<J\}$, the pair maps the set of cells $\{(i,i):i<J\}$ to itself and is a bijection of
+$\Omega_J$. In particular every permutation of the free columns and every permutation of the
+free symbols preserves $\PP_J$. Hence the $\PP_J$-probability of an event defined in terms of
+some free columns and free symbols does not depend on which free labels are used.
+
+\begin{lemma}[exchangeability over free vertices]\label{lem:X}
+Let $\mathcal F$ be a set of columns free for $K$, $Z\subset\Omega_K$ an event invariant under
+all permutations of $\mathcal F$, and $(B_v)_{v\in\mathcal F}$ events which are permuted
+accordingly, with $\sum_{v\in\mathcal F}\one_{B_v}\le k$ pointwise. Then
+$\PP_K(Z\cap B_v)\le k\,\PP_K(Z)/|\mathcal F|$ for each $v$. The same holds for symbols.
+\end{lemma}
+\begin{proof}
+The $|\mathcal F|$ numbers $\PP_K(Z\cap B_v)$ are equal and their sum is at most $k\,\PP_K(Z)$.
+\end{proof}
+Lemma~\ref{lem:X} is not used in our proof; it is the form of exchangeability used in the
+proof of Input~\ref{in:lean}, and it is useless when few vertices are free. Its replacement is
+Lemma~\ref{lem:Xp}.
+
+\subsection{Switches}
+Let $c\ne c'$ be columns free for $J$. Let $\Gamma_{c,c'}(R)$ be the multigraph on the set of
+symbols with one edge $\{R[r,c],R[r,c']\}$ for each row $r$. The degree of a symbol is the
+number of the columns $c,c'$ that contain it, so every component is a path or a cycle
+(isolated vertices are ignored). For a component $Q$ let $\mathrm{swap}_Q(R)$ be $R$ with
+$R[r,c]$ and $R[r,c']$ exchanged for all rows $r$ whose edge lies in $Q$.
+
+\begin{lemma}[switch]\label{lem:sw}
+$\mathrm{swap}_Q(R)\in\Omega_J$ and $\Gamma_{c,c'}(\mathrm{swap}_QR)=\Gamma_{c,c'}(R)$. Swaps of
+different components commute and are involutions. The two ends of a path component lie in
+different columns.
+\end{lemma}
+\begin{proof}
+Rows remain permutations. In the new column $c$ the symbols from the rows of $Q$ are distinct
+(they were in the column $c'$), and so are the symbols from the other rows. If $x=R[r,c']$
+with the edge of $r$ in $Q$ equalled $R[r',c]$ with the edge of $r'$ not in $Q$, then $x$
+would lie on both edges, so the edge of $r'$ would be in $Q$. The same holds for $c'$. No cell
+$(i,i)$ with $i<J$ lies in the columns $c,c'$. The multiset of edges is unchanged. For the
+last claim let $x_0,\dots,x_\ell$ be a path with edges from the rows $r_1,\dots,r_\ell$. Each
+interior $x_i$ occurs once in each column. If $x_0$ is in the column $c$ (in the row $r_1$),
+then $x_1$ is in $c'$ in the row $r_1$, hence in $c$ in the row $r_2$, and so on; $x_\ell$ is
+in the column $c'$.
+\end{proof}
+
+Write $x\sim y$ in $\Gamma_{c,c'}$ if $x\ne y$ are the two ends of one path. The fibres of the
+map $R\mapsto(\Gamma_{c,c'}(R)$, all cells outside the columns $c,c')$ are called
+\emph{orbits}. By Lemma~\ref{lem:sw} the group $(\mathbb Z/2)^{\#\text{components}}$ acts freely
+and transitively on each orbit, so conditionally on the orbit the orientations of the
+components are independent fair coins.
+
+\emph{Symbol version.} Exchanging the roles of columns and symbols gives the same for two
+symbols $t\ne t'$ free for $J$: $\Gamma^{\sym}_{t,t'}(R)$ is the multigraph on the columns with
+one edge $\{\mathrm{col}_r(t),\mathrm{col}_r(t')\}$ for each row; a column is an end of a path
+if it contains exactly one of $t,t'$; and the swap of a component exchanges the symbols
+$t,t'$ in its rows. The result is in $\Omega_J$ because no cell $(i,i)$ with $i<J$ carries $t$
+or $t'$.
+
+\begin{lemma}[orbit computation]\label{lem:O}
+Let $c\ne c'$ be free columns, $g\ne y$ symbols, and $Z_0$ an event invariant under all swaps
+of components of $\Gamma_{c,c'}$. Then
+\[\PP_J(Z_0\cap U_{c'g}\cap U_{cy})-\PP_J(Z_0\cap U_{cg}\cap U_{cy})
+=\tfrac12\,\PP_J(Z_0\cap\{g\sim y\text{ in }\Gamma_{c,c'}\}).\]
+\end{lemma}
+\begin{proof}
+Condition on the orbit; $Z_0$ is a union of orbits. If $\deg g\in\{0,2\}$ then
+$U_{cg}=U_{c'g}$ on the orbit. If $\deg y=0$ both events are empty. If $\deg y=2$ then
+$U_{cy}$ holds and $U_{cg},U_{c'g}$ have the same conditional probability. If
+$\deg g=\deg y=1$ and they lie in different components, the four placements have probability
+$\frac14$ each. If $g\sim y$ they lie in different columns: $U_{c'g}\cap U_{cy}$ has
+conditional probability $\frac12$ and $U_{cg}\cap U_{cy}$ is impossible. Vertices of degree
+$1$ are ends, so there is no other case.
+\end{proof}
+
+\begin{lemma}[a free against a matched vertex]\label{lem:C}
+Let $1\le J\le n-1$, $x=y=J-1$ (the last matched pair), $c_0$ a column free for $J$, $\pi$ the
+transposition $(x\,c_0)$ of columns, and $Z\subset\Omega_{J-1}$ any event; write $\PP_J(Z)$ for
+$\PP_J(Z\cap\Omega_J)$. Put $\bar a_{J-1}=\PP_{J-1}(\neg U_{xy})=N^{(J)}/N^{(J-1)}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\PP_J(\pi Z)-\PP_J(Z)=\big[\PP_{J-1}(Z\cap U_{xy})-\PP_{J-1}(Z\cap U_{c_0y})\big]/\bar a_{J-1}$.
+\item If $Z=Z_0\cap U_{xg}$ with $g\ne y$ and $Z_0$ invariant under the swaps of
+$\Gamma_{x,c_0}$, the bracket equals $-\frac12\PP_{J-1}(Z_0\cap\{g\sim y\text{ in }\Gamma_{x,c_0}\})$.
+\item Let $\iota(R)$ be the swap of the path of $y$ in $\Gamma_{x,c_0}(R)$, defined when
+$\deg y=1$. If $B$ is an $\iota$-invariant event with $\one_Z(\iota R)=\one_Z(R)$ for all
+$R\in(U_{xy}\,\triangle\,U_{c_0y})\setminus B$, then $|\text{bracket}|\le\PP_{J-1}(Z\cap B)$.
+\end{enumerate}
+Symbol version: for a symbol $g$ free for $J$ and the transposition $\pi'=(y\,g)$ of symbols,
+$\PP_J(\pi'Z)-\PP_J(Z)=[\PP_{J-1}(Z\cap U_{xy})-\PP_{J-1}(Z\cap U_{xg})]/\bar a_{J-1}$, and
+\textup{(2)}, \textup{(3)} hold with $\Gamma^{\sym}_{y,g}$ and the path of the column $x$.
+\end{lemma}
+\begin{proof}
+(1) $\Omega_J=\Omega_{J-1}\setminus U_{xy}$, so $\PP_J(Z)=\PP_{J-1}(Z\setminus U_{xy})/\bar a_{J-1}$.
+The columns $x,c_0$ are free for $J-1$, so $\PP_{J-1}(\pi Z)=\PP_{J-1}(Z)$ and
+$\PP_{J-1}(\pi Z\cap U_{xy})=\PP_{J-1}(\pi(Z\cap U_{c_0y}))=\PP_{J-1}(Z\cap U_{c_0y})$. Subtract.
+(2) is Lemma~\ref{lem:O} with $(c,c')=(x,c_0)$ under $\PP_{J-1}$.
+(3) Put $A=U_{xy}\setminus U_{c_0y}$ and $A'=U_{c_0y}\setminus U_{xy}$. On $A\cup A'$,
+$\deg y=1$, and $\iota$ is a measure-preserving involution with $\iota(A)=A'$. So the bracket
+is $\PP(Z\cap A)-\PP(Z\cap A')=\PP(\iota Z\cap A')-\PP(Z\cap A')$, and
+$(\iota Z\,\triangle\,Z)\cap A'\subset B$. Hence
+$|\text{bracket}|\le\PP(\iota Z\cap A'\cap B)+\PP(Z\cap A'\cap B)
+=\PP(Z\cap A\cap B)+\PP(Z\cap A'\cap B)\le\PP(Z\cap B)$.
+\end{proof}
+
+\subsection{The quantities and their identities}
+All quantities below are $\PP_J$-probabilities; by symmetry each is independent of the choice
+of the named labels. The range of $J$ for which each is defined is given in brackets.
+\begin{itemize}[leftmargin=2em]
+\item $a_J=\PP_J(U_{cs})$ for $c,s$ free $[0,n-1]$; $\bar a_J=1-a_J$.
+\item For free columns $c\ne c'$ and a free symbol $s$ let
+$E_g=\{s\sim g\text{ in }\Gamma_{c,c'}\}$. $\tau_J=\PP_J(E_t)$ for $t\ne s$ free $[0,n-2]$;
+$\tau^M_J=\PP_J(E_y)$ for $y$ matched $[1,n-2]$; $\sq_J=\PP_J(\deg_{\Gamma_{c,c'}}s=1)$
+$[0,n-2]$.
+\item $P^F_J=\PP_J(U_{cs}\cap U_{c's})$ $[0,n-2]$; $P^M_J=\PP_J(U_{cs}\cap U_{xs})$ for $x$
+matched $[1,n-1]$.
+\item Under $\PP_K$, $K\le n-3$, with free columns $c,c',c''$ and free symbols $s,t,t'$:
+$\su_K=\PP_K(E_t\cap U_{c''s})$ and $\sv_K=\PP_K(E_t\cap U_{ct'})$. For a column
+$v\notin\{c,c'\}$ let
+\[C(v)=\{v\text{ is an end of a path of }\Gamma^{\sym}_{t,t'}\text{ which contains }c\text{ or }c'\},\]
+$\sigma_K=\PP_K(E_t\cap C(c''))$, and
+\[D_K(v)=\PP_K(E_t\cap U_{vt'})-\PP_K(E_t\cap U_{vt}),\qquad D_K=D_K(c''),\quad D^M_K=D_K(x)
+\text{ for }x\text{ matched.}\]
+\end{itemize}
+
+\begin{lemma}\label{lem:1}
+$N^{(J+1)}/N^{(J)}=\bar a_J$ for $0\le J\le n-1$. Hence
+$L(m+1,n)/L(m,n)=n!\prod_{J=0}^{n-1}\bar a_J$.
+\end{lemma}
+\begin{proof}$\Omega_{J+1}=\Omega_J\setminus U_{JJ}$, and \eqref{eq:ends}.\end{proof}
+
+\begin{lemma}\label{lem:2}
+For $1\le J\le n-1$,
+\[a_J=\frac mn-\frac Jn\cdot\frac{\tau_{J-1}}{2\bar a_{J-1}}.\]
+In particular $a_J\le m/n$ and $1/\bar a_J\le\lambda$ for all $J$.
+\end{lemma}
+\begin{proof}
+Let $b_J=\PP_J(U_{xs})$ for $x$ matched and $s$ free. Lemma~\ref{lem:C}(1),(2) with
+$Z=U_{xs}$, $Z_0=\Omega_{J-1}$, $g=s$ gives
+$a_J-b_J=-\frac12\PP_{J-1}(s\sim y\text{ in }\Gamma_{x,c_0})/\bar a_{J-1}$, and under $\PP_{J-1}$
+the vertices $x,c_0,s,y$ are free, so the probability is $\tau_{J-1}$. A free symbol occurs in
+exactly $m$ columns, so $(n-J)a_J+Jb_J=m$.
+\end{proof}
+
+\begin{lemma}[sum rules]\label{lem:3}
+For $0\le J\le n-2$:
+\textup{(i)} $(n-J-1)\tau_J+J\tau^M_J=\sq_J=2(a_J-P^F_J)$;
+\textup{(ii)} $(n-J-1)P^F_J+JP^M_J=(m-1)a_J$.
+\end{lemma}
+\begin{proof}
+(i) $\sum_{g\ne s}\one_{E_g}=\one[\deg s=1]$, and
+$\sq_J=\PP(U_{cs})+\PP(U_{c's})-2\PP(U_{cs}\cap U_{c's})$. (ii) On $U_{cs}$ the symbol $s$
+occurs in $m-1$ other columns.
+\end{proof}
+
+\begin{lemma}\label{lem:4}
+For $1\le J\le n-2$, $P^M_J-P^F_J=\su_{J-1}/(2\bar a_{J-1})$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:C}(1),(2) with $Z=U_{cs}\cap U_{xs}$, $Z_0=U_{cs}$ (where $c\notin\{x,c_0\}$),
+$g=s$:
+$P^F_J-P^M_J=-\frac12\PP_{J-1}(U_{cs}\cap\{s\sim y\text{ in }\Gamma_{x,c_0}\})/\bar a_{J-1}$;
+rename the labels by symmetry.
+\end{proof}
+
+\begin{lemma}\label{lem:5}
+\textup{(i)} $(\tau^M_J-\tau_J)\,\bar a_{J-1}=D_{J-1}$ for $1\le J\le n-2$.
+\textup{(ii)} $|D_K(v)|\le\PP_K(E_t\cap C(v))$ for every column $v\notin\{c,c'\}$.
+\end{lemma}
+\begin{proof}
+(i) The symbol version of Lemma~\ref{lem:C}(1) with $Z=E_y$ and $g=t$ gives
+$\PP_J(E_t)-\PP_J(E_y)=[\PP_{J-1}(E_y\cap U_{xy})-\PP_{J-1}(E_y\cap U_{xt})]/\bar a_{J-1}$; under
+$\PP_{J-1}$ rename $(x,y,t)\to(c'',t,t')$, which turns the bracket into $-D_{J-1}$.
+(ii) Put $A=U_{vt'}\setminus U_{vt}$, $A'=U_{vt}\setminus U_{vt'}$, and on $A\cup A'$ let
+$\jmath_v$ be the swap of the path of $v$ in $\Gamma^{\sym}_{t,t'}$. As in
+Lemma~\ref{lem:C}(3), $D(v)=\PP(\jmath_vE_t\cap A')-\PP(E_t\cap A')$. If the path contains
+neither $c$ nor $c'$, the columns $c,c'$ are untouched and $\one_{E_t}\circ\jmath_v=\one_{E_t}$.
+\end{proof}
+
+\begin{lemma}\label{lem:79}
+Let $0\le K\le n-3$, and for $K\ge1$ let $x=y=K-1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $(n-K-2)\su_K+K\su^M_K=(m-1)\tau_K$, where $\su^M_K=\PP_K(E_t\cap U_{xs})$ with $x$
+matched; and for $K\ge1$,
+$\su_K-\su^M_K=-\frac12\PP_{K-1}(E_t\cap\{s\sim y\text{ in }\Gamma_{x,c''}\})/\bar a_{K-1}$.
+\item $(n-K-2)\sv_K+K\sv^M_K=(m-1)\tau_K$, where $\sv^M_K=\PP_K(E_t\cap U_{cy})$ with $y$
+matched; and for $K\ge1$, $|\sv_K-\sv^M_K|\le\PP_{K-1}(E_t\cap B_8)/\bar a_{K-1}$ with
+$B_8=\{x$ is an end of a path of $\Gamma^{\sym}_{y,t'}$ through $c$ or $c'\}$.
+\item $(n-K-2)D_K+KD^M_K=\tau_K-2\sv_K$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) On $E_t$ the symbol $s$ lies in exactly one of $c,c'$, so
+$\sum_{v\notin\{c,c'\}}\one_{U_{vs}}=m-1$. For the difference use Lemma~\ref{lem:C}(1),(2) with
+$J=K$, $Z=E_t\cap U_{xs}$, $Z_0=E_t$ (which is invariant under the swaps of
+$\Gamma_{x,c''}$, since $x,c''\notin\{c,c'\}$), $g=s$ and $c_0=c''$.
+
+(ii) On $E_t$ the column $c$ contains exactly one of $s,t$, so
+$\sum_{g\notin\{s,t\}}\one_{U_{cg}}=m-1$. For the difference use the symbol version of
+Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=E_t\cap U_{cy}$ and $g=t'$, so that
+$\pi'Z=E_t\cap U_{ct'}$. Switching the path of the column $x$ in $\Gamma^{\sym}_{y,t'}$ leaves
+the columns $c,c'$, hence $Z$, untouched unless the path contains $c$ or $c'$; and $B_8$ is
+invariant under that switch.
+
+(iii) On $E_t$,
+$\sum_{v\notin\{c,c'\}}(\one_{U_{vt'}}-\one_{U_{vt}})=(m-\deg_{\Gamma_{c,c'}}t')-(m-1)$, and
+$\PP_K(E_t\cap U_{ct'})=\PP_K(E_t\cap U_{c't'})$ by the transposition $(c\,c')$ of columns,
+which preserves $E_t$; so the expectation of the left side on $E_t$ is $\tau_K-2\sv_K$.
+\end{proof}
+
+\begin{lemma}\label{lem:9}
+Let $1\le K\le n-3$ and $x=y=K-1$. For a column $v\notin\{c,c'\}$ let
+$A'_v=U_{vt}\setminus U_{vt'}$ and
+\[Z^+(v)=\{R\in A'_v:\jmath_vR\in E_t,\ R\notin E_t\},\qquad
+Z^-(v)=\{R\in A'_v:R\in E_t,\ \jmath_vR\notin E_t\}.\]
+Then $D_K(v)=\PP_K(Z^+(v))-\PP_K(Z^-(v))$, $\PP_{K-1}(Z^\pm(x))\le\sigma_{K-1}$, and
+\[|D_K-D^M_K|\le\frac{\PP_{K-1}(Z^+(x)\cap B_9)+\PP_{K-1}(Z^-(x)\cap B_9)}{\bar a_{K-1}},\]
+where $B_9=\{\deg_{\Gamma_{x,c''}}y=1$ and the path of $y$ in $\Gamma_{x,c''}$ contains $t$ or
+$t'\}$.
+\end{lemma}
+\begin{proof}
+The formula for $D_K(v)$ is the one in the proof of Lemma~\ref{lem:5}(ii). Both events force
+the path of $v$ to contain $c$ or $c'$; $Z^-(v)\subset E_t\cap C(v)$ and
+$\jmath_v(Z^+(v))\subset E_t\cap C(v)$, so $\PP(Z^\pm(v))\le\PP(E_t\cap C(v))$; under
+$\PP_{K-1}$ the column $x$ is free, which gives $\PP_{K-1}(Z^\pm(x))\le\sigma_{K-1}$.
+
+Apply Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=Z^\pm(x)$ and $c_0=c''$; then
+$\pi Z^\pm(x)=Z^\pm(c'')$, because $\pi$ fixes $E_t$ and conjugates $\jmath_x$ into
+$\jmath_{c''}$. Let $\iota$ be the switch of the path $\Pi$ of $y$ in $\Gamma_{x,c''}$; the
+event $B_9$ is $\iota$-invariant. We claim that if $t,t'\notin\Pi$ then
+$\one_{Z^\pm(x)}(\iota R)=\one_{Z^\pm(x)}(R)$. Indeed $\iota$ changes only cells in the columns
+$x,c''$ in the rows of $\Pi$, and these cells carry symbols of $\Pi$, so not $t$ or $t'$.
+Hence (a) the positions of $t,t'$ are the same in $R$ and $\iota R$, so $A'_x$ and the graph
+$\Gamma^{\sym}_{t,t'}$ with its path of $x$ are the same; (b) the columns $c,c'$ are the same,
+so $\one_{E_t}(\iota R)=\one_{E_t}(R)$; (c) by (a), $\jmath_x$ exchanges $t$ and $t'$ in the
+same rows of $R$ and of $\iota R$, and by (b) these two rectangles agree in the columns
+$c,c'$; so $\jmath_x\iota R$ and $\jmath_xR$ agree in the columns $c,c'$, and
+$\one_{E_t}(\jmath_x\iota R)=\one_{E_t}(\jmath_xR)$. This proves the claim, and
+Lemma~\ref{lem:C}(3) gives
+$|\PP_K(Z^\pm(c''))-\PP_K(Z^\pm(x))|\le\PP_{K-1}(Z^\pm(x)\cap B_9)/\bar a_{K-1}$. Add the two
+signs.
+\end{proof}
+
+\section{Matchings at fixed support}\label{sec:fixed}
+
+\begin{lemma}[switching for weighted permutations]\label{lem:W}
+Let $S$ be an $N\times N$ doubly stochastic matrix and $w(\pi)=\prod_iS[i,\pi(i)]$ for
+permutations $\pi$; for $w(\pi)>0$ let $Q_\pi[a,b]=S[a,\pi(b)]$, a doubly stochastic matrix. Fix
+a set $Z$ of rows and a partial permutation on $Z$; all permutations below agree with it on
+$Z$. Fix an entry $e=(x,s)$ with $S(e)>0$, $x\notin Z$ and $s$ not an image of $Z$, and an
+integer $\ell\ge2$. For $\pi\ni e$ let $W(\pi)$ be the total $Q_\pi$-weight
+$\prod_{i<\ell}Q_\pi[x_i,x_{i+1}]$ of the closed walks $x=x_0,x_1,\dots,x_\ell=x$ with
+$x_0,\dots,x_{\ell-1}$ distinct and outside $Z$. For $\pi'\not\ni e$ let $w_0=\pi'^{-1}(s)$
+(so $w_0\notin Z$ and $w_0\ne x$) and let $W'(\pi')$ be the total $Q_{\pi'}$-weight of the walks
+$z_1=w_0,z_2,\dots,z_\ell=x$ (with $\ell-1$ arcs) whose vertices are distinct and outside $Z$.
+Then
+\[\sum_{\pi\ni e}w(\pi)W(\pi)=S(e)\sum_{\pi'\not\ni e}w(\pi')W'(\pi').\]
+\end{lemma}
+\begin{proof}
+For $\pi\ni e$ and a closed walk as above define $\pi'(x_i)=\pi(x_{i+1})$ (indices modulo
+$\ell$) and $\pi'=\pi$ elsewhere. Then $\pi'$ is a permutation agreeing with $\pi$ on $Z$, and
+$\pi'(x)=\pi(x_1)\ne s$. We have
+\[w(\pi)\prod_iS[x_i,\pi(x_{i+1})]=w(\pi')\prod_iS[x_i,\pi(x_i)]=w(\pi')\prod_iS[x_i,\pi'(x_{i-1})],\]
+and the last product is the $Q_{\pi'}$-weight of the reversed closed walk
+$x_0\to x_{\ell-1}\to\dots\to x_1\to x_0$. Its first arc has weight
+$S[x_0,\pi'(x_{\ell-1})]=S[x,\pi(x)]=S(e)$, and $x_{\ell-1}=\pi'^{-1}(s)=w_0$. So the map
+($\pi$, walk) $\mapsto$ ($\pi'$, reversed walk without its first arc) sends the index set of
+the left side to that of the right side, with weights related by the factor $S(e)$. It is
+inverted by $x_i=z_{\ell-i}$ and $\pi(x_{i+1})=\pi'(x_i)$. Terms of weight zero correspond to
+terms of weight zero.
+\end{proof}
+
+\begin{lemma}[non-simple walks]\label{lem:NS}
+In Lemma~\ref{lem:W} let $|Z|\le8$, and let $\rho_r$, $r\ge1$, be numbers with
+$|Q_\pi^r[u,v]-1/N|\le\rho_r$ for all $u,v$ and all $\pi$ involved. Put
+\[\varepsilon=N\rho_{\ell-1}+N\rho_\ell+(\ell+8)\Big[\frac\ell N+2\sum_{r\ge1}\rho_r+
+N\max_{L\in\{\ell-1,\ell\}}\sum_{k=1}^{L-1}\rho_k\rho_{L-k}\Big].\]
+Then $N\,W(\pi)$ and $N\,W'(\pi')$ lie in $[1-\varepsilon,1+\varepsilon]$.
+\end{lemma}
+\begin{proof}
+All closed walks of length $\ell$ at $x$ have total weight $Q^\ell[x,x]\in1/N\pm\rho_\ell$. A
+closed walk is excluded if $x_a=x_b$ for some $0\le a<b\le\ell$ with $(a,b)\ne(0,\ell)$, or if
+$x_a\in Z$ for some $0<a<\ell$. With $k=b-a\in[1,\ell-1]$, the weight of the walks with
+$x_a=x_b$ is $\sum_vQ^a[x,v]Q^k[v,v]Q^{\ell-b}[v,x]\le\max_vQ^k[v,v]\cdot Q^{\ell-k}[x,x]\le
+(1/N+\rho_k)(1/N+\rho_{\ell-k})$, and there are at most $\ell$ pairs $(a,b)$ for each $k$. The
+walks through $z\in Z$ at time $a$ weigh $Q^a[x,z]Q^{\ell-a}[z,x]\le(1/N+\rho_a)(1/N+\rho_{\ell-a})$,
+and there are at most $8$ values of $z$. So the excluded weight is at most
+$(\ell+8)\sum_{k=1}^{\ell-1}(1/N+\rho_k)(1/N+\rho_{\ell-k})\le(\ell+8)[\ell/N^2+(2/N)\sum_r\rho_r+
+\sum_k\rho_k\rho_{\ell-k}]$. For $W'$: all walks with $\ell-1$ arcs from $w_0$ to $x$ weigh
+$Q^{\ell-1}[w_0,x]\in1/N\pm\rho_{\ell-1}$; the exclusions $z_a=z_b$ ($1\le a<b\le\ell$; the pair
+$(1,\ell)$ is impossible because $w_0\ne x$) and $z_a\in Z$ are bounded in the same way with
+$\ell-1$ in place of $\ell$.
+\end{proof}
+
+\begin{corollary}\label{cor:W}
+If $\varepsilon\le\frac13$ in Lemma~\ref{lem:NS}, then the probability $\mu(e)$ that $\pi\ni e$,
+for a random permutation with law proportional to $w$ among those agreeing with the partial
+permutation on $Z$, satisfies $|\mu(e)/S(e)-1|\le3\varepsilon+2S(e)$. Consequently, if
+$e_1,\dots,e_t$, $t\le8$, are vertex-disjoint entries with $S(e_i)>0$, and
+$\varepsilon+\max_iS(e_i)\le\frac1{50}$ with $\varepsilon$ valid for all the conditional
+problems below, then
+\[\PP(e_1,\dots,e_t\in\pi)=\prod_iS(e_i)\cdot\big(1\pm5t(\varepsilon+\max_iS(e_i))\big).\]
+\end{corollary}
+\begin{proof}
+By Lemmas~\ref{lem:W} and~\ref{lem:NS}, $\mu/(1-\mu)=S(e)\kappa_0$ with
+$\kappa_0\in[(1-\varepsilon)/(1+\varepsilon),(1+\varepsilon)/(1-\varepsilon)]\subset
+[1-2\varepsilon,1+3\varepsilon]$, and $\mu/S=\kappa_0/(1+S\kappa_0)\in[1-2\varepsilon-2S,1+3\varepsilon]$.
+For the product apply this to $e_i$ with $Z$ the set of rows of $e_1,\dots,e_{i-1}$ and the
+partial permutation given by these entries; the hypothesis that the column of $e_i$ is not an
+image of $Z$ holds by vertex-disjointness. With $\delta=3(\varepsilon+\max S)\le0.06$,
+$(1+\delta)^t-1\le t\delta(1.06)^7\le4.6\,t(\varepsilon+\max S)$ and $(1-\delta)^t\ge1-t\delta$.
+\end{proof}
+
+Now let $B$ be a $d$-regular bipartite graph on $n+n$ with $n\times n$ adjacency matrix $A$.
+Let $\sigma_2(B)=\|A-(d/n)\JJ\|$, where $\JJ$ is the all-ones matrix and $\|\cdot\|$ the
+operator norm; this is the second largest singular value of $A$. Put $\theta=\sigma_2(B)/d$.
+For $0\le K\le n$ let $m_K(B)$ be the number of matchings of $B$ with $K$ edges, and let
+$\mathbf P_B$ denote probability for a uniformly random such matching.
+
+\begin{lemma}\label{lem:few}
+For every $d$-regular $B$ and $K\le n/2$, a given vertex is covered by a uniformly random
+$K$-matching with probability at most $K/(n-2K)$.
+\end{lemma}
+\begin{proof}
+Counting pairs ($K$-matching $H$, edge of $H$) gives
+$K\,m_K=\sum_{H'}\#\{\text{edges of }B\text{ disjoint from }H'\}\ge(nd-2(K-1)d)\,m_{K-1}$, the
+sum being over $(K-1)$-matchings $H'$. The number of $K$-matchings covering a given vertex is
+at most $d\,m_{K-1}$.
+\end{proof}
+
+\begin{lemma}[monomer--dimer marginals]\label{lem:M}
+There is an absolute constant $n_1$ such that the following holds. Let $n\ge n_1$,
+$d\ge n^{0.55}$, $\sigma_2(B)\le4\sqrt n\ln n$, $0\le K\le n-1$ and $u=n-K$, and let $\Xi$ be a
+set of $a\le4$ columns and $b\le4$ symbols with $\max(a,b)\le u$. Then
+\[\frac34\le\frac{\mathbf P_B(\text{no vertex of }\Xi\text{ is covered})}{p^0_\Xi}\le\frac43,
+\qquad p^0_\Xi=\frac{(u)_a(u)_b}{n^{a+b}}.\]
+\end{lemma}
+\begin{proof}
+\emph{Case $K\le n/64$.} By Lemma~\ref{lem:few} the probability lies in
+$[1-8K/(n-2K),1]\subset[0.87,1]$, and $p^0_\Xi\in[(1-\frac1{64}-\frac3n)^8,1]\subset[0.87,1]$
+for $n\ge10^4$.
+
+\emph{Case $K>n/64$.} Put $j=K$ and $N=n+u$. Let $B^+$ be the graph $B$ together with $u$
+dummy symbols joined to all columns and $u$ dummy columns joined to all symbols, with no edges
+between dummy vertices. A perfect matching of $B^+$ matches the dummy columns to $u$ distinct
+real symbols, the dummy symbols to $u$ distinct real columns, and the remaining $j$ columns to
+the remaining $j$ symbols by a $j$-matching of $B$; each $j$-matching of $B$ arises from
+exactly $(u!)^2$ perfect matchings of $B^+$. With $\alpha_0=j/(nd)$ and $\beta=1/n$, the
+$N\times N$ matrix
+\[S=\begin{pmatrix}\alpha_0A&\beta\one\one^T\\ \beta\one\one^T&0\end{pmatrix}\]
+(rows: real columns, then dummy columns; columns: real symbols, then dummy symbols) is doubly
+stochastic, since $\alpha_0d+\beta u=1$ and $\beta n=1$, and every perfect matching of $B^+$
+has the same weight $\alpha_0^j\beta^{2u}$. So the law proportional to $w$ is uniform on the
+perfect matchings of $B^+$ and projects onto the uniform $j$-matching of $B$. The event that
+no vertex of $\Xi$ is covered is the disjoint union, over the $(u)_a(u)_b$ injective
+assignments of dummy partners to the vertices of $\Xi$, of the events that $a+b$ given
+vertex-disjoint dummy edges belong to the perfect matching; each of these edges has
+$S$-weight $1/n$.
+
+\emph{Spectral structure.} Let $\mathbf v$ be the vector equal to $-u/n$ on the real indices
+and to $1$ on the dummy indices; $\|\mathbf v\|^2=uN/n$. Put $\phi=\mathbf v/\|\mathbf v\|$
+and $\lambda_0=-u/n$. Then
+\[S-\JJ/N=\lambda_0\phi\phi^T+\bfe,\]
+where $\bfe$ equals $\alpha_0(A-(d/n)\JJ)$ on the real block and $0$ elsewhere. Indeed
+$\lambda_0\phi\phi^T=-\mathbf v\mathbf v^T/N$ has entries $-u^2/(n^2N)$, $u/(nN)$, $-1/N$ on
+the real--real, real--dummy and dummy--dummy blocks; on the dummy--dummy block $S-\JJ/N=-1/N$;
+on the real--dummy blocks $\beta-1/N=u/(nN)$; and on the real--real block
+$\alpha_0A-1/N+u^2/(n^2N)=\alpha_0A-(n-u)/n^2=\alpha_0(A-d/n)$. Moreover
+$\bfe\phi=0=\phi^T\bfe$ because $A\one=d\one$; $\|\bfe\|=\alpha_0\sigma_2=(j/n)\theta=:\theta'$;
+the entries of $\bfe$ are at most $\alpha_0$ in absolute value; $\max\phi^2=n/(uN)$, so
+$|\lambda_0|\max\phi^2=1/N$; and $\|S-\JJ/N\|=\max(u/n,\theta')$.
+
+For a perfect matching $\pi$ of $B^+$ with permutation matrix $P_\pi$ we have
+$Q_\pi=SP_\pi^T$, hence $Q_\pi-\JJ/N=(S-\JJ/N)P_\pi^T=:T_\pi$ and $Q_\pi^r-\JJ/N=T_\pi^r$. Put
+$\phi_\pi=P_\pi\phi$; then $T_\pi=\lambda_0\phi\phi_\pi^T+Y$ with $Y=\bfe P_\pi^T$, and
+\[\phi_\pi^T\phi=\sum_{(c,\pi(c))}\phi_c\phi_{\pi(c)}=j\cdot\frac u{nN}-2u\cdot\frac1N=-\frac un,\]
+since $\pi$ has $j$ real--real pairs and $2u$ real--dummy pairs.
+
+\emph{Bound on $\rho_r$.} We have $\theta\le4\sqrt n\ln n/d\le\frac14$ for $n\ge n_1$.
+(a) $|T_\pi^r[a,b]|\le\|T_\pi\|^r=\max(u/n,\theta')^r\le e^{-rj/n}$, because
+$\theta'\le j/(4n)\le e^{-j/n}$.
+(b) Expand $T_\pi^r$ into words in $X=\lambda_0\phi\phi_\pi^T$ and $Y$. A word without $X$ has
+entries at most $\alpha_0$ in absolute value if $r=1$, and at most $\theta'^r$ if $r\ge2$. A
+word with $k\ge1$ factors $X$ and runs of $Y$ of lengths $i_0,\dots,i_k$ equals
+\[\lambda_0^k\,(Y^{i_0}\phi)[a]\cdot\prod_{l=1}^{k-1}(\phi_\pi^TY^{i_l}\phi)\cdot(\phi_\pi^TY^{i_k})[b],\]
+which is bounded by $|\lambda_0|^k\mathsf h_{i_0}\mathsf h_{i_k}\prod_l\mathsf g_{i_l}$ with
+$\mathsf h_0=\max|\phi|$, $\mathsf g_0=u/n$ and $\mathsf h_i=\mathsf g_i=\theta'^i$ for
+$i\ge1$. Summing over all words with $k\ge1$ and over all $r$ gives at most
+$|\lambda_0|\mathsf H^2/(1-|\lambda_0|\mathsf G)$ with
+$\mathsf H=\max|\phi|+\theta'/(1-\theta')$ and $\mathsf G=u/n+\theta'/(1-\theta')$. Since
+$\theta'/(1-\theta')\le j/(3n)$, we have $|\lambda_0|\mathsf G\le1-2j/(3n)$ and
+$|\lambda_0|\mathsf H^2\le2|\lambda_0|\max\phi^2+2(\theta'/(1-\theta'))^2\le2/N+4(j/n)^2\theta^2$.
+Hence, uniformly in $\pi$,
+\[\sum_{r\ge1}\sup_{a,b}|T_\pi^r[a,b]|\le\alpha_0+\frac43\theta'^2+\frac{3n}{2j}\Big(\frac2N+
+4\frac{j^2}{n^2}\theta^2\Big)\le\frac jn\Big(\frac1d+8\theta^2\Big)+\frac3j .\]
+So in Lemma~\ref{lem:NS} we may take $\rho_r=\sup_{\pi,a,b}|T_\pi^r[a,b]|$, with
+$\sum_r\rho_r\le(j/n)(1/d+8\theta^2)+3/j$ and $\rho_r\le e^{-rj/n}$.
+
+\emph{Conclusion.} Take $\ell=3+\lceil6(n/j)\ln N\rceil\le400\ln n$. Then
+$N\rho_{\ell-1},N\rho_\ell\le N^{-5}$ and $N\sum_k\rho_k\rho_{L-k}\le\ell N^{-5}$ for
+$L\in\{\ell-1,\ell\}$, so
+\[\varepsilon\le410\ln n\Big[\frac{400\ln n}n+\frac2d+16\theta^2+\frac{400}n\Big]\le
+C\Big(\frac{\ln^2n}n+\frac{\ln n}d+n^{-0.1}\ln^3n\Big)\le\frac1{400}\]
+for $n\ge n_1$, where we used $\theta^2\le16n\ln^2n/d^2\le16n^{-0.1}\ln^2n$. By
+Corollary~\ref{cor:W} with $t=a+b\le8$, each of the $(u)_a(u)_b$ events has probability
+$n^{-(a+b)}(1\pm40(\varepsilon+1/n))\subset n^{-(a+b)}[0.89,1.11]$.
+\end{proof}
+
+\section{The spectral gap of the leftover graph and exchangeability over all vertices}\label{sec:spectral}
+
+\begin{lemma}[spectral gap]\label{lem:S}
+There is an absolute constant $n_2$ such that for $n\ge n_2$ and every $m$, a uniformly random
+$m\times n$ Latin rectangle $R$ satisfies
+$\PP(\sigma_2(B_R)>4\sqrt n\ln n)\le e^{-n\ln^2n}$.
+\end{lemma}
+\begin{proof}
+The argument is that of Kwan and Sudakov~\cite[Proposition~15 and Lemma~16]{KS}.
+
+(1) By Lemma~\ref{lem:rect}, $\PP(B_R=B)=f(B^c)/L(m,n)$. For an $m$-regular graph $G$, peeling
+off perfect matchings one at a time and using Inputs~\ref{in:vdw} and~\ref{in:bregman} for the
+number of perfect matchings of a $j$-regular graph,
+$\prod_{j\le m}n!(j/n)^n\le f(G)\le\prod_{j\le m}(j!)^{n/j}$. With $j!\le e\sqrt j(j/e)^j$ and
+$n!(j/n)^n\ge(j/e)^n$ the ratio of the two bounds is at most
+$\exp\big(n\sum_{j\le n}(1+\frac12\ln j)/j\big)\le\exp\big(n(\frac14\ln^2n+\ln n+2)\big)$. So for
+every set $\mathfrak B$ of $d$-regular graphs,
+$\PP(B_R\in\mathfrak B)\le e^{n(\frac14\ln^2n+\ln n+2)}\,|\mathfrak B|/N_d$.
+
+(2) Let $p=d/n$ and let $\mathbb B$ be the random bipartite graph on $n+n$ in which each of
+the $n^2$ cells is an edge independently with probability $p$. Every $d$-regular graph has the
+same probability in $\mathbb B$, and by Input~\ref{in:or}
+\[\PP(\mathbb B\text{ is }d\text{-regular})=N_d\big(p^p(1-p)^{1-p}\big)^{n^2}\ge
+\Big[\binom ndp^d(1-p)^{n-d}\Big]^{2n}\ge(n+1)^{-2n},\]
+since the mode of the binomial distribution has probability at least $1/(n+1)$. Hence
+$|\mathfrak B|/N_d\le(n+1)^{2n}\,\PP(\mathbb B\in\mathfrak B)$.
+
+(3) In $\mathbb B$, the map $A\mapsto\|A-p\JJ\|$ is a convex function of the $n^2$ independent
+entries, which lie in $[0,1]$, and it is $1$-Lipschitz for the Euclidean norm. The entries of
+$A-p\JJ$ are independent, centred and bounded by $1$, so by Input~\ref{in:latala}
+$\EE\|A-p\JJ\|\le3C_0\sqrt n$, and the median is at most $6C_0\sqrt n$. By
+Input~\ref{in:talagrand},
+$\PP(\|A-p\JJ\|>4\sqrt n\ln n)\le4\exp(-(4\sqrt n\ln n-6C_0\sqrt n)^2/4)\le e^{-3n\ln^2n}$ for
+$n\ge n_2$. On regular graphs $\|A-p\JJ\|=\sigma_2$. Multiplying the three factors proves the
+lemma.
+\end{proof}
+
+\subsection*{The measures $\mu_K$}
+For $0\le K\le n$ let $\mu_K$ be the probability measure on $m\times n$ Latin rectangles with
+$\mu_K(R)\propto m_K(B_R)$. It is invariant under \emph{all} pairs $(\pi,\pi')$ of
+permutations. Since $1\le m_K(B_R)\le(nd)^K\le e^{2n\ln n}$, Lemma~\ref{lem:S} gives
+\begin{equation}\label{eq:bad}\mu_K\big(\sigma_2(B_R)>4\sqrt n\ln n\big)\le e^{-n\ln^2n+2n\ln n}.\end{equation}
+An \emph{$R$-predicate} $\Pi(R;\Xi)$ is a property of a rectangle $R$ and a tuple $\Xi$ of
+distinct column and symbol labels such that $\Pi(gR;g\Xi)=\Pi(R;\Xi)$ for every pair
+$g=(\pi,\pi')$ of permutations. All events of Section~\ref{sec:setting} are $R$-predicates in
+the labels they name.
+
+\begin{lemma}[transfer]\label{lem:T}
+If all labels of $\Xi$ are free for $K$, then
+\[\PP_K(\Pi(\cdot\,;\Xi))=\frac{\sum_R\one_{\Pi}(R;\Xi)\,m_K(B_R)\,\mathbf P_{B_R}(\Xi\text{ uncovered})}
+{\sum_Rm_K(B_R)\,\mathbf P_{B_R}(\Xi\text{ uncovered})},\]
+the sums being over all $m\times n$ Latin rectangles.
+\end{lemma}
+\begin{proof}
+$\Omega_K=\{R:H_0\subset B_R\}$ with $H_0=\{(i,i):i<K\}$. For each $K$-matching $H$ of the
+complete bipartite graph with no vertex in $\Xi$ there is a pair $g$ of permutations which
+fixes $\Xi$ pointwise and maps $H$ to $H_0$; it maps $\{R:H\subset B_R,\ \Pi(R;\Xi)\}$
+bijectively onto $\{R\in\Omega_K:\Pi(R;\Xi)\}$. Summing over the $h_\Xi$ such matchings,
+$h_\Xi\cdot\#\{R\in\Omega_K:\Pi(R;\Xi)\}=\sum_R\one_\Pi(R;\Xi)\cdot\#\{K\text{-matchings }H\subset B_R
+\text{ avoiding }\Xi\}$, and the same holds with $\Pi$ replaced by the trivial predicate.
+\end{proof}
+
+\begin{lemma}[exchangeability over all vertices]\label{lem:Xp}
+There is an absolute constant $n_3$ such that the following holds for $n\ge n_3$,
+$d\ge n^{0.55}$ and $0\le K\le n-1$. Let $Z=\Pi_Z(\cdot\,;\Xi)$ be an $R$-predicate with $\Xi$
+free for $K$, and let $(B_v)$ be $R$-predicates indexed by all columns $v\notin\Xi$ (or by all
+symbols $v\notin\Xi$), in the labels $\Xi\cup\{v\}$, with $\sum_v\one_{B_v}\le k$ for every
+$R$. Assume that $\Xi\cup\{v\}$ has at most $4$ columns and at most $4$ symbols, and at most
+$n-K$ of each. Then for every $v$ free for $K$,
+\[\PP_K(Z\cap B_v)\le\frac{3.2\,k\,\PP_K(Z)}{n-3}+e^{-n}.\]
+\end{lemma}
+\begin{proof}
+Call $R$ \emph{good} if $\sigma_2(B_R)\le4\sqrt n\ln n$. Let $\Pi$ be an $R$-predicate in free
+labels $\Xi'$ with at most $4$ columns and $4$ symbols and at most $n-K$ of each. By
+Lemma~\ref{lem:T} and Lemma~\ref{lem:M},
+\[\PP_K(\Pi)\le\frac{\frac43p^0_{\Xi'}\sum_{\text{good}}\one_\Pi m_K+\sum_{\text{bad}}m_K}
+{\frac34p^0_{\Xi'}\sum_{\text{good}}m_K}\le\frac{16}9\cdot\frac{\mu_K(\Pi)}{\mu_K(\text{good})}+
+\frac43\cdot\frac{\mu_K(\text{bad})}{p^0_{\Xi'}\,\mu_K(\text{good})}\le\frac{16}9\mu_K(\Pi)+e^{-2n},\]
+because $p^0_{\Xi'}\ge n^{-8}$ and by~\eqref{eq:bad}; in the same way
+$\mu_K(\Pi)\le\frac{16}9\PP_K(\Pi)+e^{-2n}$. By the invariance of $\mu_K$, the number
+$\mu_K(Z\cap B_v)$ is the same for all columns $v\notin\Xi$, and there are at least $n-3$ of
+them; so $\mu_K(Z\cap B_v)\le k\mu_K(Z)/(n-3)$. Hence
+$\PP_K(Z\cap B_v)\le\frac{16}9\cdot\frac k{n-3}\big(\frac{16}9\PP_K(Z)+e^{-2n}\big)+e^{-2n}$, and
+$(16/9)^2<3.2$.
+\end{proof}
+
+\begin{lemma}[a priori bound]\label{lem:apriori}
+For $n\ge n_3$, $d\ge n^{0.55}$ and $0\le K\le n-2$, $\tau_K\le4d/(n(n-1))+e^{-n}$.
+\end{lemma}
+\begin{proof}
+By invariance, $\mu_K(E_t)=\mu_K(\deg_{\Gamma_{c,c'}}s=1)/(n-1)$, and $\deg s=1$ forces $s$ to be
+absent from $c$ or from $c'$, each of which has $\mu_K$-probability $d/n$. So
+$\mu_K(E_t)\le2d/(n(n-1))$, and $\PP_K(E_t)\le\frac{16}9\mu_K(E_t)+e^{-2n}$ as in the proof of
+Lemma~\ref{lem:Xp}.
+\end{proof}
+
+\begin{corollary}[the four error terms]\label{cor:four}
+Let $n\ge n_3$, $d\ge n^{0.55}$, $n_*=(n-3)/3.2$ and $\tau_*=5d/n^2$, so that
+$\tau_K\le\tau_*$ by Lemma~\ref{lem:apriori}. Up to additive errors of at most $n^3e^{-n}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\sigma_K\le4\tau_K/n_*$ for $0\le K\le n-3$;
+\item $\su_K=(m-1)\tau_K/(n-2)+\vartheta_K$ with $|\vartheta_K|\le\lambda\tau_{K-1}/(2n_*)$ for
+$1\le K\le n-3$, and $\vartheta_0=0$;
+\item $\sv_K=(m-1)\tau_K/(n-2)+\vartheta'_K$ with $|\vartheta'_K|\le4\lambda\tau_{K-1}/n_*$ for
+$1\le K\le n-3$, and $\vartheta'_0=0$;
+\item $|D_K-D^M_K|\le8\lambda\sigma_{K-1}/n_*\le32\lambda\tau_*/n_*^2$ for $1\le K\le n-3$, so
+that $K|D_K-D^M_K|\le103\lambda\tau_*/n_*$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Each bound is Lemma~\ref{lem:Xp} applied to an event $Z$ and a family listed below. In each
+case $\Xi$ consists of all the named labels except the index of the family (the event $Z$
+need not depend on all of them), all labels are free for the measure used, there are at most
+$4$ columns and $4$ symbols, and under $\PP_{K-1}$ there are $n-K+1\ge4$ free indices.
+
+(i) Under $\PP_K$: $Z=E_t$; the family $C(v)$ over the columns $v\notin\{c,c'\}$; labels
+$c,c',v$ and $s,t,t'$; $\sum_v\one_{C(v)}\le4$, the number of ends of the at most two paths
+through $c$ and $c'$.
+
+(ii) Under $\PP_{K-1}$: $Z=E_t$; the family $\{s\sim y\text{ in }\Gamma_{x,c''}\}$ over the
+symbols $y\notin\{s,t\}$; labels $c,c',x,c''$ and $s,t,y$; the sum over $y$ is at most $1$. By
+Lemma~\ref{lem:79}(i) and $1/\bar a_{K-1}\le\lambda$,
+$(n-2)\su_K=(m-1)\tau_K+K(\su_K-\su^M_K)$ with
+$|\su_K-\su^M_K|\le\frac\lambda2\cdot3.2\,\tau_{K-1}/(n-3)$, and $K/(n-2)\le1$. For $K=0$ the
+sum rule alone gives $\vartheta_0=0$.
+
+(iii) Under $\PP_{K-1}$: $Z=E_t$; the family $B_8=B_8(x)$ over the columns $x\notin\{c,c'\}$;
+labels $c,c',x$ and $s,t,y,t'$; the sum over $x$ is at most $4$. By Lemma~\ref{lem:79}(ii),
+$(n-2)\sv_K=(m-1)\tau_K+K(\sv_K-\sv^M_K)$ with
+$|\sv_K-\sv^M_K|\le\lambda\cdot3.2\cdot4\,\tau_{K-1}/(n-3)$.
+
+(iv) Under $\PP_{K-1}$: $Z=Z^\pm(x)$, in the labels $c,c',x$ and $s,t,t'$; the family
+$B_9=B_9(y)$ over the symbols $y\notin\{s,t,t'\}$, in the labels $x,c''$ and $t,t',y$; the sum
+over $y$ is at most $4$, the number of ends of the at most two paths through $t$ and $t'$. By
+Lemma~\ref{lem:9}, $|D_K-D^M_K|\le2\lambda\cdot3.2\cdot4\,\sigma_{K-1}/(n-3)$; then use (i), and
+$K/n_*\le3.2$.
+\end{proof}
+
+\section{Proof of Theorems \ref{thm:C} and \ref{thm:Crow}}\label{sec:thmC}
+
+Throughout this section $n/2\le m$, $d=n-m\ge n^{0.55}$ and $n\ge n_4$ for a suitable absolute
+constant $n_4\ge n_3$. Put
+\[r_J=\lambda\bar a_J,\qquad\bar\tau=\frac{2\alpha d}{n^2},\qquad\tau_J=\bar\tau\,(1+\omega_J).\]
+By Lemma~\ref{lem:2}, $r_0=1$ and, since $\lambda^2\bar\tau/2=\rho/n$,
+\begin{equation}\label{eq:rJ}
+r_J=1+y_J,\qquad y_J=\frac{J\rho}{n^2}\cdot\frac{1+\omega_{J-1}}{r_{J-1}}\qquad(1\le J\le n-1).
+\end{equation}
+In particular $r_J\ge1$. By Lemma~\ref{lem:apriori} and $\alpha\ge\frac12$ we have
+$-1\le\omega_J\le5$, hence $0\le y_J\le6/d$.
+
+\begin{lemma}[identity for the link probability]\label{lem:tau}
+$\tau_0=2a_0d/(n-1)^2$, and for $1\le J\le n-2$
+\begin{multline*}
+(n-1)\tau_J=\frac{2a_Jd}{n-1}+\frac J{n-1}\cdot\frac1{\bar a_{J-1}}\Big[\frac{(m-1)\tau_{J-1}}{n-2}+\vartheta_{J-1}\Big]\\
+-\frac J{(n-2)\,\bar a_{J-1}}\Big[\tau_{J-1}\Big(1-\frac{2(m-1)}{n-2}\Big)-2\vartheta'_{J-1}+(J-1)\big(D_{J-1}-D^M_{J-1}\big)\Big].
+\end{multline*}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:3}(ii) and Lemma~\ref{lem:4}, $(n-1)P^F_J+J(P^M_J-P^F_J)=(m-1)a_J$, so
+\[\sq_J=2a_J-2P^F_J=\frac{2a_Jd}{n-1}+\frac{2J}{n-1}\cdot\frac{\su_{J-1}}{2\bar a_{J-1}}.\]
+By Lemma~\ref{lem:3}(i) and Lemma~\ref{lem:5}(i),
+$(n-1)\tau_J=\sq_J-J(\tau^M_J-\tau_J)=\sq_J-JD_{J-1}/\bar a_{J-1}$. By
+Lemma~\ref{lem:79}(iii) with $K=J-1$, $(n-2)D_K=\tau_K-2\sv_K+K(D_K-D^M_K)$. Insert the
+definitions of $\vartheta_K$ and $\vartheta'_K$ from Corollary~\ref{cor:four}. For $J=0$,
+Lemma~\ref{lem:3} gives $(n-1)\tau_0=\sq_0=2a_0d/(n-1)$.
+\end{proof}
+
+\begin{proposition}\label{prop:omega}
+For $0\le J\le n-2$,
+\[\omega_J=\frac2n+\frac Jn\cdot\frac{2\lambda-4}n+\eta_J,\qquad|\eta_J|\le\frac{C_5}{d^2}.\]
+\end{proposition}
+\begin{proof}
+By Corollary~\ref{cor:four} and $1/\bar a_{J-1}\le\lambda$, the three error terms in
+Lemma~\ref{lem:tau} contribute to $\tau_J$ at most
+\[\frac1{n-1}\Big[\frac{\lambda^2\tau_*}{2n_*}+\frac{n\lambda}{n-2}\Big(\frac{8\lambda\tau_*}{n_*}+
+\frac{103\lambda\tau_*}{n_*}\Big)\Big]\le\frac{C_3\lambda^2\tau_*}{n^2}=\frac{5C_3\lambda}{n^3},\]
+which is at most $C_3'/d^2$ relative to $\bar\tau\ge d/n^2$. We divide the main terms by
+$(n-1)\bar\tau$. Since $a_J=\alpha-(d/n)y_J$, we have
+$a_J/\alpha=1-y_J/\rho=1-(J/n^2)(1+\omega_{J-1})/r_{J-1}$, and with
+\[c_m=\frac{m-1}{n-1}-1+\frac{2(m-1)}{n-2}=3\alpha-1+O(1/n)\]
+we obtain
+\[1+\omega_J=\Big(\frac n{n-1}\Big)^2\Big(1-\frac J{n^2}\cdot\frac{1+\omega_{J-1}}{r_{J-1}}\Big)+
+\frac{J\lambda c_m}{n^2}\cdot\frac{1+\omega_{J-1}}{r_{J-1}}\Big(1+O\Big(\frac1n\Big)\Big)+O\Big(\frac1{d^2}\Big).\]
+First, $|\omega_{J-1}|\le5$, $r_{J-1}\ge1$ and $\lambda/n=1/d$ give $|\omega_J|\le C_4/d$ for
+all $J$. Inserting this and $r_{J-1}=1+O(1/d)$ we get
+$1+\omega_J=1+2/n+(J/n)(\lambda(3\alpha-1)-1)/n+O(1/d^2)$, and
+$\lambda(3\alpha-1)-1=2\lambda-4$ because $\alpha=1-1/\lambda$. For $J=0$,
+$\omega_0=(n/(n-1))^2-1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Crow}]
+Write $\mathsf x=J/n$ and $\mathsf x'=(J-1)/n$. By~\eqref{eq:rJ} and
+Proposition~\ref{prop:omega}, for $1\le J\le n-1$,
+\[y_J=\frac{\mathsf x\rho}n\Big(1+\frac2n+\frac{\mathsf x'(2\lambda-4)}n-\frac{\mathsf x'\rho}n\Big)+O\Big(\frac1{d^3}\Big),
+\qquad\ln r_J=y_J-\frac{y_J^2}2+O\Big(\frac1{d^3}\Big),\]
+and $y_J^2=(\mathsf x\rho/n)^2+O(1/d^3)$. With $\sum_{J<n}\mathsf x=(n-1)/2$,
+$\sum\mathsf x\mathsf x'=n/3+O(1)$, $\sum\mathsf x^2=n/3+O(1)$ and $\rho=\lambda-1$,
+\[\sum_{J<n}\ln r_J=\frac\rho2+\frac\rho n\Big[-\frac12+1+\frac{2\lambda-4}3-\frac\rho3-\frac\rho6\Big]+
+O\Big(\frac n{d^3}\Big)=\frac\rho2+\frac{\rho(\lambda-2)}{6n}+O\Big(\frac n{d^3}\Big);\]
+the discretisation errors are $O(\lambda^2/n^2)=O(1/d^2)$. On the other side,
+$F(n,m)=n!(d/n)^n\prod_{i<n}(1-i/(dn))^{-1}$, and
+\begin{align*}-\sum_{i<n}\ln\Big(1-\frac i{dn}\Big)-\frac12+\frac1{3n}&=\frac{n-1}{2d}+\frac{(n-1)(2n-1)}{12nd^2}-\frac12+\frac1{3n}+
+O\Big(\frac n{d^3}\Big)\\&=\frac{\lambda-1}2+\frac{\lambda^2/6-\lambda/2+1/3}n+O\Big(\frac n{d^3}\Big),\end{align*}
+and $(\lambda-1)(\lambda-2)/6=\lambda^2/6-\lambda/2+1/3$. By Lemma~\ref{lem:1},
+$\ln(L(m+1,n)/L(m,n))=\ln(n!(d/n)^n)+\sum_J\ln r_J$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Let $k_1=\lceil n/2\rceil$. Summing Theorem~\ref{thm:Crow} over $k_1\le m<k$ gives an error of
+at most $C_6\sum_mn/(n-m)^3\le C_6n/(n-k)^2$. At $k_1$, Input~\ref{in:lean} with
+$\lambda=n/(n-k_1)\le3$ gives $|\ln L(k_1,n)-\ln\Phi(k_1,n)|\le450\cdot3^6e^{24}(1+\ln n)/(n-1)$.
+Finally $\Phi(k,n)/\Phi(k_1,n)=\prod_{k_1\le m<k}F(n,m)e^{-1/2+1/(3n)}$.
+\end{proof}
+
+\section{Latin squares}\label{sec:squares}
+
+\begin{theorem}\label{thm:squares}
+$L(n,n)=\big(1+O(n^{-0.05})\big)\,e^{5/6-n/2}\,(n!)^{3n}/(n^2)!$.
+\end{theorem}
+\begin{proof}
+Let $d=\lceil n^{0.55}\rceil$ and let $n$ be large.
+
+(1) By Corollary~\ref{cor:flat}, $L(n,n)=(1+O(n^{-1/4}))\,L(d,n)L(n-d,n)/N_d$.
+
+(2) Since $n/2\le n-d\le n-n^{0.55}$, Theorem~\ref{thm:C} gives
+$L(n-d,n)=\Phi(n-d,n)\exp(O(n/d^2+\ln n/n))=\Phi(n-d,n)(1+O(n^{-0.1}))$.
+
+(3) By Input~\ref{in:lean} with $k=d$ and $\lambda=n/(n-d)\le2$,
+$L(d,n)=\Phi(d,n)(1+O(\ln n/n))$.
+
+(4) By Input~\ref{in:lw} with $\varphi=0.55$ (the hypotheses hold: $d/\log^Kn\to\infty$ and
+$d/n\to0$), $N_d=\binom nd^{2n}\binom{n^2}{nd}^{-1}e^{-1/2}(1+O(n^{-0.1}))$.
+
+(5) The following identity holds for every $0\le d\le n$:
+\begin{equation}\label{eq:alg}
+\frac{\Phi(d,n)\,\Phi(n-d,n)}{\binom nd^{2n}\binom{n^2}{nd}^{-1}e^{-1/2}}=e^{5/6-n/2}\,\frac{(n!)^{3n}}{(n^2)!}.
+\end{equation}
+Indeed
+$\Phi(d,n)\Phi(n-d,n)=(n!)^{n}\big(\frac{n!}{(n-d)!}\big)^{2n}\big(\frac{n!}{d!}\big)^{2n}
+\frac{((n-d)n)!\,(dn)!}{((n^2)!)^2}\,e^{-n/2+1/3}$ and
+$\binom nd^{2n}\binom{n^2}{nd}^{-1}=\big(\frac{n!}{d!\,(n-d)!}\big)^{2n}\frac{(nd)!\,(n^2-nd)!}{(n^2)!}$;
+the quotient is $(n!)^n(n!)^{2n}e^{-n/2+1/3+1/2}/(n^2)!$.
+
+Combining (1)--(5) proves the theorem.
+\end{proof}
+
+\section{Near-squares and the proof of the main theorem}\label{sec:all}
+
+\begin{lemma}\label{lem:Nj}
+Uniformly for $1\le j\le n^{0.55}$,
+$N_j=\binom nj^{2n}\binom{n^2}{nj}^{-1}e^{-1/2}(1+o(1))$ as $n\to\infty$.
+\end{lemma}
+\begin{proof}
+For $1\le j\le n^{0.2}$ use Input~\ref{in:lwsparse} with $\epsilon=0.1$: $j^4\le n^{0.8}=o(n^{0.9})$
+and the error is $O(n^{-0.1})$. For $n^{0.2}\le j\le n^{0.55}$ use Input~\ref{in:lw} with
+$\varphi=0.55$: the error is $O(\log^2n/\sqrt n+j^{-0.25})=O(n^{-0.05})$. Both inputs are
+statements about sequences $j=j(n)$; uniformity follows in the usual way: if the claim failed,
+there would be $\eta>0$ and a sequence $j(n)$ in the range with relative error greater than
+$\eta$ for infinitely many $n$, contradicting the input applied to this sequence.
+\end{proof}
+
+\begin{theorem}[near-squares]\label{thm:near}
+Uniformly for $1\le j\le n^{0.55}$, $L(n-j,n)=(1+o(1))\,\Phi(n-j,n)$.
+\end{theorem}
+\begin{proof}
+By Corollary~\ref{cor:flat} with $d=j$,
+$L(n-j,n)=(1+O(n^{-1/4}))\,L(n,n)\,N_j/L(j,n)$ uniformly in $j$. By Input~\ref{in:lean} with
+$\lambda=n/(n-j)\le2$, $L(j,n)=\Phi(j,n)(1+O(\ln n/n))$. By Theorem~\ref{thm:squares},
+$L(n,n)=(1+o(1))X$ with $X=e^{5/6-n/2}(n!)^{3n}/(n^2)!$, and $N_j$ is given by
+Lemma~\ref{lem:Nj}. By~\eqref{eq:alg} with $d=j$,
+$X\cdot\binom nj^{2n}\binom{n^2}{nj}^{-1}e^{-1/2}/\Phi(j,n)=\Phi(n-j,n)$.
+\end{proof}
+For $j=1$ the statement is consistent with $L(n-1,n)=L(n,n)$ and $N_1=n!=L(1,n)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:squares}]
+Three overlapping ranges cover $0\le k\le n-1$. For $0\le k\le\lceil n/2\rceil$,
+Input~\ref{in:lean} with $\lambda\le3$ gives $L(k,n)=\Phi(k,n)(1+O(\ln n/n))$. For
+$\lceil n/2\rceil\le k\le n-n^{0.55}$, Theorem~\ref{thm:C} gives
+$L(k,n)=\Phi(k,n)(1+O(n^{-0.1}))$. For $n-n^{0.55}\le k\le n-1$, Theorem~\ref{thm:near} with
+$j=n-k$ gives $L(k,n)=\Phi(k,n)(1+o(1))$. The first two ranges share $k=\lceil n/2\rceil$, and
+the last two share every $k$ with $n-k=\lceil n^{0.55}\rceil$; all error terms are uniform in
+$k$. Corollary~\ref{cor:squares} is Theorem~\ref{thm:squares} together with
+$L(n,n)=L(n-1,n)$; it is also the case $k=n-1$ of Theorem~\ref{thm:main}, since
+$\Phi(n-1,n)=e^{5/6-n/2-1/(3n)}(n!)^{3n}/(n^2)!$.
+\end{proof}
+
+\appendix
+\section{Exact enumerations used as sanity checks}\label{app:checks}
+
+The computations listed here were carried out during the preparation of the proof. \emph{They
+are checks, not part of the proof}: they verify exact identities and the logic of the
+bijections on small cases, in exact rational arithmetic, and they cannot test any asymptotic
+estimate, because at these sizes the quantities $n-3\hb-5$ and $n-2\hb-23$ are not positive
+and all bounds with constants are vacuous.
+
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Sections~\ref{sec:tworow}--\ref{sec:bounded}.} For random $h$-regular graphs with
+$(n,h)=(6,4)$, $(7,5)$, $(7,4)$ and all their switchable pairs ($42$, $63$ and $94$ pairs):
+the formula for $r$ in Lemma~\ref{lem:three} and Corollary~\ref{cor:three}; Lemma~\ref{lem:rowex};
+Lemma~\ref{lem:swap0}; Lemma~\ref{lem:swap1}; and, for $(6,4)$ (two graphs) and $(7,5)$, the
+statements about images and numbers of preimages of the two maps in the proof of
+Lemma~\ref{lem:odds}, together with the two double-counting inequalities with the actual
+weight ratios.
+\item \emph{Section~\ref{sec:sharp}.} For random $h$-regular graphs with $(n,h)=(6,4)$ (two
+graphs), $(7,5)$, $(7,4)$ and all switchable pairs ($42$, $42$, $65$, $90$ pairs):
+Lemma~\ref{lem:inv} (the image is a configuration, the type changes, $k(\cdot)$ is preserved);
+the identity
+$r-1=-h(h-1)\big[\sum_{\text{pairs}}(\wt(\omega_{\tI})-\wt(\omega_{\tII}))+\wt(\rest\cap\tI)-\wt(\rest\cap\tII)\big]/f(G)$
+with the rest computed explicitly; and the inequality of Proposition~\ref{prop:pair} with
+$\Lambda'$ replaced by the largest weight ratio among the pairs used. The involution of
+Lemma~\ref{lem:inv} was also checked on all configurations for one graph each with
+$(n,h)=(8,5)$ and $(8,6)$.
+\item \emph{Switch ratios.} Exact switch ratios $f(G')/f(G)$ were computed for all regular
+bipartite graphs with $n\le10$ and $n-h\le3$; all statements of
+Sections~\ref{sec:tworow}--\ref{sec:sharp} that can be tested on these values hold.
+\item \emph{Section~\ref{sec:setting}.} The identities and inequalities of
+Lemmas~\ref{lem:1}--\ref{lem:9} were verified by complete enumeration for
+$(n,m)=(4,2)$, $(5,2)$, $(5,3)$, $(5,4)$, $(6,2)$, $(6,3)$, $(6,4)$, $(7,2)$, $(7,3)$, and the
+formula of Proposition~\ref{prop:omega} was compared with exact values of $\tau_J$ for
+$(n,d)=(7,4)$, $(7,5)$, $(6,3)$: the difference $\omega_J-(2/n+(J/n)(2\lambda-4)/n)$ lies in
+$[-0.07,0.11]$, with no growth as $J\to n-2$.
+\item \emph{Section~\ref{sec:fixed}.} Lemma~\ref{lem:W} was verified over all $120$
+permutations for a random $5\times5$ doubly stochastic matrix and $\ell=2,3,4$. The ratio in
+Lemma~\ref{lem:M} was computed for one random regular graph with $n=13$, $d=6$ and
+$K=6,9,10,11$: it lies in $[0.91,1.13]$ for $a+b=2$ and in $[0.8,1.7]$ for $(a,b)=(2,2)$ (at
+this size the hypotheses of the lemma are far from satisfied).
+\item \emph{Proposition~\ref{prop:dual} and the final formulas.} With the known values of
+$L(k,n)$ for $n\le11$ and $N_d$ computed by a transfer matrix, the quantity
+$L(n,n)N_d/(L(d,n)L(n-d,n))-1$ lies between $2\cdot10^{-4}$ and $2\cdot10^{-3}$ for
+$7\le n\le11$ and $d\in\{2,\lfloor n/2\rfloor\}$, and $\ln\big(L(n,n)/(e^{5/6-n/2}(n!)^{3n}/(n^2)!)\big)=-0.030$
+at $n=11$.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{EP} T. F. Bloom, Erd\H{o}s Problem \#725, \url{https://www.erdosproblems.com/725}.
+\bibitem{Bregman} L. M. Br\`egman, \emph{Some properties of nonnegative matrices and their
+permanents}, Soviet Math. Dokl. 14 (1973), 945--949.
+\bibitem{Egorychev} G. P. Egorychev, \emph{The solution of van der Waerden's problem for
+permanents}, Adv. Math. 42 (1981), 299--305.
+\bibitem{EK} P. Erd\H{o}s, I. Kaplansky, \emph{The asymptotic number of Latin rectangles},
+Amer. J. Math. 68 (1946), 230--236.
+\bibitem{Falikman} D. I. Falikman, \emph{Proof of the van der Waerden conjecture regarding the
+permanent of a doubly stochastic matrix}, Math. Notes 29 (1981), 475--479.
+\bibitem{GM} C. D. Godsil, B. D. McKay, \emph{Asymptotic enumeration of Latin rectangles},
+J. Combin. Theory Ser. B 48 (1990), 19--44.
+\bibitem{GMW} C. Greenhill, B. D. McKay, X. Wang, \emph{Asymptotic enumeration of sparse $0$--$1$
+matrices with irregular row and column sums}, J. Combin. Theory Ser. A 113 (2006), 291--324.
+\bibitem{KS} M. Kwan, B. Sudakov, \emph{Intercalates and discrepancy in random Latin squares},
+Random Structures Algorithms 52 (2018), 181--196.
+\bibitem{Latala} R. Lata{\l}a, \emph{Some estimates of norms of random matrices}, Proc. Amer.
+Math. Soc. 133 (2005), 1273--1282.
+\bibitem{LW} A. Liebenau, N. Wormald, \emph{Asymptotic enumeration of digraphs and bipartite
+graphs by degree sequence}, arXiv:2006.15797v1 (2020); Random Structures Algorithms 62 (2023).
+\bibitem{repo} D. A. Mineev, \emph{latin-squares-asymptotics} (Lean~4 formalisation),
+\url{https://github.com/MrMineev/latin-squares-asymptotics}.
+\bibitem{OR} E. Ordentlich, R. M. Roth, \emph{Two-dimensional weight-constrained codes through
+enumeration bounds}, IEEE Trans. Inform. Theory 46 (2000), 1292--1301.
+\bibitem{Ryser} H. J. Ryser, \emph{Combinatorial properties of matrices of zeros and ones},
+Canad. J. Math. 9 (1957), 371--377.
+\bibitem{Stein} C. M. Stein, \emph{Asymptotic evaluation of the number of Latin rectangles},
+J. Combin. Theory Ser. A 25 (1978), 38--49.
+\bibitem{Talagrand} M. Talagrand, \emph{Concentration of measure and isoperimetric inequalities
+in product spaces}, Publ. Math. Inst. Hautes \'Etudes Sci. 81 (1995), 73--205.
+\bibitem{Yam} K. Yamamoto, \emph{On the asymptotic number of Latin rectangles}, Jpn. J. Math.
+21 (1951), 113--119.
+\end{thebibliography}
+\end{document}
