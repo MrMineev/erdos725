@@ -1,3 +1,7 @@
+import Erdos725Proof.BoundedOdds
+import Erdos725Proof.BoundedRec
+import Erdos725Proof.BoundedSwap
+import Erdos725Proof.BoundedThree
 import Erdos725Proof.Half
 import Erdos725Proof.Identities
 import Erdos725Proof.SwitchPaths
