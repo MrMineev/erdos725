@@ -62,41 +62,25 @@ exact switching identities closed by a spectral argument; a proof that the numbe
 decompose a dense regular bipartite graph into perfect matchings changes by a factor
 $1+o(1/(nd))$ under a switch of two edges, valid for every graph of degree at least
 $n-d$ with $d=o(n^{3/5})$; and a duality identity which combines the two with known
-enumeration results for regular bipartite graphs.
+enumeration results for regular bipartite graphs. The theorem is formally verified in Lean~4,
+without hypotheses, for the definition of $L(k,n)$ in the Formal Conjectures library.
 \end{abstract}
 \maketitle
 
 \begin{tcolorbox}[colback=white,colframe=black,boxrule=0.6pt,arc=0pt,left=4pt,right=4pt,top=3pt,bottom=3pt,title={\textbf{Status}},coltitle=black,colbacktitle=white]
 \small
-The proof in this paper was produced by AI agents. Each part has been checked by AI referees
-only. \textbf{It has not been verified by a human expert, and it has not been fully formalised.}
-The following points are not fully established in the text, or rest on unverified transcription,
-and a reader should treat the main theorem as conditional on them.
-\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
-\item \emph{Non-explicit constants.} The thresholds $n_0,n_1,\dots$ and the constants
-$C_3,\dots,C_6,C_*$ in Sections~\ref{sec:setting}--\ref{sec:thmC} are not explicit; one of them
-depends on the absolute constant in Lata{\l}a's theorem (Input~\ref{in:latala}). The switch part
-(Sections~\ref{sec:tworow}--\ref{sec:sharp}) is stated for $n\ge10^{20}$.
-\item \emph{A uniformity page.} In Proposition~\ref{prop:omega} and in the proof of
-Theorem~\ref{thm:Crow} the $O(\cdot)$ terms must be uniform in $\lambda=n/d\le n^{0.45}$. This
-was checked term by term by the AI authors only.
-\item \emph{Two hand-proved lemmas.} Lemma~\ref{lem:M} (monomer--dimer marginals in a regular
-graph with a spectral gap) and Lemma~\ref{lem:Xp} (exchangeability over all vertices) are hand
-proofs; their only numerical sanity check is at $n=13$. Lemma~\ref{lem:Xp} is the conceptual core
-of the rectangle part.
-\item \emph{A transcribed error term.} The last error term in Input~\ref{in:lw} (Liebenau--Wormald,
-Theorem~1.1) was transcribed from a text extraction of the arXiv version and has not been
-compared with the published version. Input~\ref{in:or} (Ordentlich--Roth) was verified only
-through its quotation in~\cite{KS}.
-\item \emph{Citations from memory.} The bibliographic data of
-\cite{Bregman,Egorychev,Falikman,Talagrand,Latala,KS,Stein,Ryser} and the description of the
-earlier results in Section~\ref{sec:intro} are given from memory and were not checked against
-the sources.
-\item \emph{A machine-checked input not re-run.} Input~\ref{in:lean} is a theorem formalised in
-Lean~4 in the repository \cite{repo}; the formalisation was not re-run for this paper.
-\item The exact enumerations of Appendix~\ref{app:checks} test identities and the logic of the
-bijections at $n\le13$; they do not test any asymptotic estimate and are not part of the proof.
-\end{enumerate}
+\textbf{The main theorem is formally verified.} It is the Lean~4 theorem
+\texttt{Erdos725Proof.erdos725\_statement} of the repository~\cite{repo}, stated for the count
+\texttt{Erdos725.L} of Latin rectangles defined in the Formal Conjectures library~\cite{FC}. The
+Lean proof has no hypotheses and uses the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} only. Section~\ref{sec:formal} gives the exact statement, the
+correspondence between this paper and the Lean files, and the commands that check it.
+
+The proof was found, written and formalised by AI agents (Devin, Cognition AI), directed by the
+author. \textbf{The text of this paper has not been verified by a human expert.} Where the text
+and the Lean proof differ, the Lean proof is the authority; the known differences are listed in
+Section~\ref{sec:formal}. The bibliographic data and the account of earlier work in
+Section~\ref{sec:intro} were not checked against the sources.
 \end{tcolorbox}
 
 \section{Introduction}\label{sec:intro}
@@ -109,8 +93,7 @@ asks: \emph{give an asymptotic formula for the number of $k\times n$ Latin recta
 Erd\H{o}s and Kaplansky~\cite{EK} found the asymptotics of $L(k,n)$ for $k=o((\ln n)^{3/2})$,
 Yamamoto~\cite{Yam} for $k=o(n^{1/3})$, Stein~\cite{Stein} for $k=o(n^{1/2})$, and Godsil and
 McKay~\cite{GM} for $k=o(n^{6/7})$. For rectangles with a number of rows proportional to $n$
-we use a formula which was proved, and formalised in Lean, in an earlier stage of this
-project (Input~\ref{in:lean} below); it is effective as long as $n-k\ge cn/\ln n$. For
+we first prove Theorem~\ref{thm:lin} below, which gives the asymptotics when $n-k\ge cn$. For
 $n-k=o(n/\ln n)$, and in particular for Latin squares, we know only of bounds on $\ln L(k,n)$.
 
 For $0\le k\le n$ put
@@ -166,8 +149,7 @@ $L(m+1,n)/L(m,n)$ is $n!$ times a product of $n$ probabilities; exchanging two c
 chain of rows is a symmetry of the set of Latin rectangles and gives exact identities between
 these probabilities and a few others. The identities are closed by an exchangeability
 statement, which we prove from a spectral gap of the graph of missing cells and a switching
-lemma for weighted permutations. The starting point $k=\lceil n/2\rceil$ is a machine-checked
-theorem (Input~\ref{in:lean}).
+lemma for weighted permutations. The starting point $k=\lceil n/2\rceil$ is Theorem~\ref{thm:lin}.
 
 \emph{Assembly} (Sections~\ref{sec:squares}--\ref{sec:all}). With $d=\lceil n^{0.55}\rceil$ the
 three ingredients and the asymptotic formula of Liebenau and Wormald for $N_d$ give
@@ -175,7 +157,8 @@ Corollary~\ref{cor:squares}; the same identity read with $j\le n^{0.55}$ in plac
 $L(n-j,n)$ from $L(n,n)$, $N_j$ and $L(j,n)$.
 
 \subsection{Results used without proof}\label{sec:inputs}
-The following published theorems are used. $\per$ denotes the permanent.
+The following published theorems are used. $\per$ denotes the permanent. None of them is an
+assumption of the formal proof: Section~\ref{sec:formal} says how each is obtained in Lean.
 
 \begin{inputthm}[Egorychev~\cite{Egorychev}, Falikman~\cite{Falikman}]\label{in:vdw}
 $\per(A)\ge n!/n^n$ for every $n\times n$ doubly stochastic matrix $A$. Consequently a
@@ -205,7 +188,9 @@ Let $\tfrac12<\varphi<\tfrac35$. Let $d=d(n)$ satisfy $d/n<\mu_0$ for a sufficie
 absolute constant $\mu_0$, and $d/\log^Kn\to\infty$ for every fixed $K$. Then
 \[N_d=\binom nd^{2n}\binom{n^2}{nd}^{-1}\exp\Big(-\frac12+O\Big(\frac{\log^2n}{\sqrt n}+d^{\,5\varphi-3}\Big)\Big).\]
 \end{inputthm}
-\noindent In~\cite{LW} the theorem is stated for bipartite graphs with parts of sizes $\ell$
+\noindent The general theorem of~\cite{LW} quoted next was formalised in Lean by Goel and
+Sah~\cite{GS}; the formal proof of our main theorem uses their formalisation.
+In~\cite{LW} the theorem is stated for bipartite graphs with parts of sizes $\ell$
 and $n$, $M$ edges and degree sequences $(\mathbf s,\mathbf t)$ with $|s_a-\bar s|\le\bar s^{\varphi}$,
 $|t_v-\bar t|\le\bar t^{\varphi}$, under the hypotheses $M/(n\ell)<\mu_0$,
 $(\ell+n)^{5-5\varphi}=o(\ell nM^{3-5\varphi})$ and $\ell\log^Kn+n\log^K\ell=o(M)$ for all fixed
@@ -227,16 +212,17 @@ these read $j^6n^{\epsilon}=o(nj^2)$ and $O(j^4n^{\epsilon-1}+n^{\epsilon-1/2})$
 in~\cite{LW}, in the bipartite case this range is also covered by Greenhill, McKay and
 Wang~\cite{GMW}.
 
-The last input is a theorem about Latin rectangles with a linear number of missing rows. It is
-formalised in Lean~4 with Mathlib in the repository~\cite{repo} (statement
-\texttt{MainResults.latinRectangle\_closedForm}, for the count \texttt{Erdos725.L} of the
-Formal Conjectures library); its proof uses the exact identities of Section~\ref{sec:setting}
-and Lemma~\ref{lem:X} in place of Lemma~\ref{lem:Xp}.
-\begin{inputthm}[closed form for a linear number of missing rows; machine-checked,~\cite{repo}]\label{in:lean}
-For all $n\ge3$ and $0\le k<n$, with $\lambda=n/(n-k)$,
-\[\Big|\ln L(k,n)-\ln\Phi(k,n)\Big|\le\frac{450\,\lambda^6e^{8\lambda}(1+\ln n)}{n-1}.\]
-\end{inputthm}
-\noindent Only the case $\lambda\le3$ is used below.
+\subsection{Rectangles with a linear number of missing rows}
+The rectangle part starts from the following theorem, which settles the problem when $n-k$ is
+at least a fixed proportion of $n$. It is proved in Appendix~\ref{app:lin}.
+\begin{theorem}[linear number of missing rows]\label{thm:lin}
+For every $\Lambda\ge1$ there is a constant $C_\Lambda$ such that for all $n\ge3$ and
+$0\le k<n$ with $n/(n-k)\le\Lambda$,
+\[\Big|\ln L(k,n)-\ln\Phi(k,n)\Big|\le C_\Lambda\,\frac{1+\ln n}{n}.\]
+\end{theorem}
+\noindent The Lean proof gives the explicit bound
+$450\,\lambda^6e^{8\lambda}(1+\ln n)/(n-1)$ with $\lambda=n/(n-k)$, for all $n\ge3$ and
+$0\le k<n$. Only the case $\Lambda=3$ is used below.
 
 \subsection{Conventions}
 $C,C_0,C_1,\dots$ denote absolute constants. All logarithms are natural. $(u)_a=u(u-1)\cdots(u-a+1)$.
@@ -818,8 +804,8 @@ $\PP_K(Z\cap B_v)\le k\,\PP_K(Z)/|\mathcal F|$ for each $v$. The same holds for 
 \begin{proof}
 The $|\mathcal F|$ numbers $\PP_K(Z\cap B_v)$ are equal and their sum is at most $k\,\PP_K(Z)$.
 \end{proof}
-Lemma~\ref{lem:X} is not used in our proof; it is the form of exchangeability used in the
-proof of Input~\ref{in:lean}, and it is useless when few vertices are free. Its replacement is
+Lemma~\ref{lem:X} is used only in Appendix~\ref{app:lin}, for the proof of
+Theorem~\ref{thm:lin}; it is useless when few vertices are free. Its replacement is
 Lemma~\ref{lem:Xp}.
 
 \subsection{Switches}
@@ -1416,8 +1402,9 @@ $\ln(L(m+1,n)/L(m,n))=\ln(n!(d/n)^n)+\sum_J\ln r_J$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:C}]
 Let $k_1=\lceil n/2\rceil$. Summing Theorem~\ref{thm:Crow} over $k_1\le m<k$ gives an error of
-at most $C_6\sum_mn/(n-m)^3\le C_6n/(n-k)^2$. At $k_1$, Input~\ref{in:lean} with
-$\lambda=n/(n-k_1)\le3$ gives $|\ln L(k_1,n)-\ln\Phi(k_1,n)|\le450\cdot3^6e^{24}(1+\ln n)/(n-1)$.
+at most $C_6\sum_mn/(n-m)^3\le C_6n/(n-k)^2$. At $k_1$, Theorem~\ref{thm:lin} with
+$\lambda=n/(n-k_1)\le3$ gives $|\ln L(k_1,n)-\ln\Phi(k_1,n)|\le C_3(1+\ln n)/n$, with $C_3$ the constant of
+Theorem~\ref{thm:lin} for $\Lambda=3$.
 Finally $\Phi(k,n)/\Phi(k_1,n)=\prod_{k_1\le m<k}F(n,m)e^{-1/2+1/(3n)}$.
 \end{proof}
 
@@ -1434,7 +1421,7 @@ Let $d=\lceil n^{0.55}\rceil$ and let $n$ be large.
 (2) Since $n/2\le n-d\le n-n^{0.55}$, Theorem~\ref{thm:C} gives
 $L(n-d,n)=\Phi(n-d,n)\exp(O(n/d^2+\ln n/n))=\Phi(n-d,n)(1+O(n^{-0.1}))$.
 
-(3) By Input~\ref{in:lean} with $k=d$ and $\lambda=n/(n-d)\le2$,
+(3) By Theorem~\ref{thm:lin} with $k=d$ and $\lambda=n/(n-d)\le2$,
 $L(d,n)=\Phi(d,n)(1+O(\ln n/n))$.
 
 (4) By Input~\ref{in:lw} with $\varphi=0.55$ (the hypotheses hold: $d/\log^Kn\to\infty$ and
@@ -1473,7 +1460,7 @@ Uniformly for $1\le j\le n^{0.55}$, $L(n-j,n)=(1+o(1))\,\Phi(n-j,n)$.
 \end{theorem}
 \begin{proof}
 By Corollary~\ref{cor:flat} with $d=j$,
-$L(n-j,n)=(1+O(n^{-1/4}))\,L(n,n)\,N_j/L(j,n)$ uniformly in $j$. By Input~\ref{in:lean} with
+$L(n-j,n)=(1+O(n^{-1/4}))\,L(n,n)\,N_j/L(j,n)$ uniformly in $j$. By Theorem~\ref{thm:lin} with
 $\lambda=n/(n-j)\le2$, $L(j,n)=\Phi(j,n)(1+O(\ln n/n))$. By Theorem~\ref{thm:squares},
 $L(n,n)=(1+o(1))X$ with $X=e^{5/6-n/2}(n!)^{3n}/(n^2)!$, and $N_j$ is given by
 Lemma~\ref{lem:Nj}. By~\eqref{eq:alg} with $d=j$,
@@ -1483,7 +1470,7 @@ For $j=1$ the statement is consistent with $L(n-1,n)=L(n,n)$ and $N_1=n!=L(1,n)$
 
 \begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:squares}]
 Three overlapping ranges cover $0\le k\le n-1$. For $0\le k\le\lceil n/2\rceil$,
-Input~\ref{in:lean} with $\lambda\le3$ gives $L(k,n)=\Phi(k,n)(1+O(\ln n/n))$. For
+Theorem~\ref{thm:lin} with $\lambda\le3$ gives $L(k,n)=\Phi(k,n)(1+O(\ln n/n))$. For
 $\lceil n/2\rceil\le k\le n-n^{0.55}$, Theorem~\ref{thm:C} gives
 $L(k,n)=\Phi(k,n)(1+O(n^{-0.1}))$. For $n-n^{0.55}\le k\le n-1$, Theorem~\ref{thm:near} with
 $j=n-k$ gives $L(k,n)=\Phi(k,n)(1+o(1))$. The first two ranges share $k=\lceil n/2\rceil$, and
@@ -1493,6 +1480,101 @@ $L(n,n)=L(n-1,n)$; it is also the case $k=n-1$ of Theorem~\ref{thm:main}, since
 $\Phi(n-1,n)=e^{5/6-n/2-1/(3n)}(n!)^{3n}/(n^2)!$.
 \end{proof}
 
+
+\section{The formal proof}\label{sec:formal}
+
+\subsection{The statement}
+The Formal Conjectures library~\cite{FC} contains Erd\H{o}s Problem~725 as the Lean~4 statement
+\begin{verbatim}
+theorem erdos_725 (k : Nat -> Nat) (hk : forall n, k n <= n) :
+    (fun n => (L (k n) n : Real)) ~[atTop] fun n => erdos_725.answer (k n) n
+\end{verbatim}
+where \texttt{L k n} is the number of $k\times n$ Latin rectangles, \texttt{\textasciitilde[atTop]} is
+asymptotic equivalence as $n\to\infty$, and \texttt{erdos\_725.answer} is left open: the problem
+asks for it. The repository~\cite{repo} defines, in the file \texttt{Erdos725Target.lean},
+\[\texttt{answer}(k,n)=\begin{cases}\Phi(k,n)&k<n,\\ \Phi(n-1,n)&k\ge n,\end{cases}\]
+and the proposition \texttt{Erdos725Target.Statement}, which is the statement above with this
+\texttt{answer} and the same \texttt{L}. The value at $k=n$ is forced by
+Remark~\ref{rem:kn}. The theorem
+\begin{verbatim}
+theorem Erdos725Proof.erdos725_statement : Erdos725Target.Statement
+\end{verbatim}
+in \texttt{Erdos725Proof/Remaining.lean} proves it. It is equivalent to
+Theorem~\ref{thm:main} together with Corollary~\ref{cor:squares}: a sequence $k(n)\le n$ is
+arbitrary, so the convergence is uniform in $k$.
+
+That \texttt{answer} is ``an asymptotic formula'' in the sense of the problem is a judgement
+which Lean does not make. What Lean certifies is that $L(k(n),n)/\texttt{answer}(k(n),n)\to1$
+for every sequence $k(n)\le n$.
+
+\subsection{How to check it}
+In a clone of~\cite{repo}: \texttt{lake exe cache get}, then \texttt{lake --wfail build}. The
+build compiles every file and fails on any error or warning. Then
+\texttt{\#print axioms Erdos725Proof.erdos725\_statement} must list \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound} only; in particular no \texttt{sorryAx}. A
+reader who trusts the Lean kernel needs to read only the definition of \texttt{Erdos725.L}
+in~\cite{FC} and the file \texttt{Erdos725Target.lean}.
+
+\subsection{Correspondence}
+All files are in the directory \texttt{Erdos725Proof/} of~\cite{repo} unless another path is
+given.
+
+\medskip\noindent
+\begin{tabular}{@{}p{0.47\textwidth}p{0.5\textwidth}@{}}
+\toprule
+This paper & Lean\\
+\midrule
+Proposition~\ref{prop:dual} (duality identities) & \texttt{Identities.lean}: \texttt{L\_eq\_sum\_decompCount}, \texttt{L\_eq\_sum\_decompCount\_compl}, \texttt{L\_square\_eq\_sum}\\
+Section~\ref{sec:tworow}, Theorem~\ref{thm:first} & \texttt{TwoRow*.lean}: \texttt{switchBound\_first}\\
+Section~\ref{sec:bounded}, Theorem~\ref{thm:three} & \texttt{Bounded*.lean}: \texttt{Lam\_le\_three}\\
+Section~\ref{sec:sharp}, Theorem~\ref{thm:sharp} and its consequence for $f(B^c)$ & \texttt{Sharp*.lean}, \texttt{SwitchPaths.lean}: \texttt{sharp\_flatness}\\
+Theorem~\ref{thm:lin} & \texttt{LatinAsymptotics/Switching/}; \texttt{MainResults.latinRectangle\_closedForm}\\
+Section~\ref{sec:setting} & \texttt{Setting.lean}, \texttt{SettingIdentities.lean}\\
+Section~\ref{sec:fixed}, Lemma~\ref{lem:M} & \texttt{FixedSupport*.lean}: \texttt{monomer\_dimer\_marginals}\\
+Section~\ref{sec:spectral}: spectral gap, Lemma~\ref{lem:Xp}, Lemma~\ref{lem:apriori}, Corollary~\ref{cor:four} & \texttt{Spectral*.lean}: \texttt{spectral\_gap}, \texttt{xp\_of\_mu}, \texttt{thmCApriori}, \texttt{thmCFour}\\
+Section~\ref{sec:thmC}, Theorems~\ref{thm:Crow} and~\ref{thm:C} & \texttt{ThmC*.lean}: \texttt{theoremC\_of}\\
+Input~\ref{in:vdw} & \texttt{Matchings.lean}: \texttt{vanDerWaerden}, \texttt{card\_matchings\_ge}\\
+Input~\ref{in:bregman} & \texttt{Matchings.lean}: \texttt{card\_matchings\_le}\\
+Input~\ref{in:talagrand} & \texttt{Talagrand*.lean}: \texttt{talagrand\_convex\_lipschitz}\\
+Input~\ref{in:latala} & \texttt{Latala*.lean} (a weaker bound, see below)\\
+Input~\ref{in:lw} & \texttt{RegDenseInput.lean}: \texttt{regCountDense}, from \texttt{LW.Bip.theorem\_1\_1} of~\cite{GS}\\
+Input~\ref{in:lwsparse} & \texttt{Reg*.lean}, \texttt{RegSparseInput.lean}: \texttt{regCountSparse} (a direct proof, see below)\\
+Sections~\ref{sec:squares}--\ref{sec:all} & \texttt{Assembly*.lean}: \texttt{statement\_of\_uniform}, \texttt{L\_self\_eq\_L\_pred}\\
+Theorem~\ref{thm:main}, Corollary~\ref{cor:squares} & \texttt{Remaining.lean}: \texttt{erdos725\_statement}\\
+\bottomrule
+\end{tabular}
+
+\subsection{Differences between the text and the Lean proof}
+The Lean proof follows the text, with these differences.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \emph{Regular graphs of large degree.} Input~\ref{in:lw} is not proved in~\cite{repo}.
+It is the regular case of the theorem \texttt{LW.Bip.theorem\_1\_1}, which is
+Theorem~1.1 of~\cite{LW} for general degree sequences, formalised by Goel and Sah~\cite{GS}.
+The repository~\cite{repo} depends on a fixed commit of their development, and
+\texttt{RegDenseInput.lean} specialises their theorem to $\ell=n$, $M=nd$ and all degrees equal
+to $d$. Their proof is compiled together with ours and is covered by the axiom check above.
+\item \emph{Regular graphs of small degree.} Input~\ref{in:lwsparse} is not taken from the
+literature. The Lean proof contains a direct proof, by the pairing model and switchings, of the
+same formula for $d\le n^{1/3}/8$ with explicit constants. Together with Input~\ref{in:lw}
+this covers all $1\le d\le n^{0.55}$.
+\item \emph{Operator norm.} Input~\ref{in:latala} is replaced by a weaker bound for the
+operator norm of a centred random $0$--$1$ matrix, proved directly by a net argument; it is
+enough for the spectral gap in Section~\ref{sec:spectral}.
+\item \emph{Input~\ref{in:or}} is not used in the Lean proof.
+\item \emph{Section~\ref{sec:thmC}.} Three statements of the text are not exact, and the Lean
+proof carries the difference as an explicit error term. (a)~Where the text counts unordered
+pairs, the Lean definitions count ordered pairs, which changes the corresponding quantities by
+a factor~$2$. (b)~In Proposition~\ref{prop:omega} the exact coefficient of $J/n^2$ is not $2\lambda-4$; it
+differs from it by $2(2d-n)(2n-3)/(d(n-2)^2)$ in absolute value, which is $O(1/d)$ and is
+absorbed in the error term $\eta_J$. (c)~In the proof
+of Theorem~\ref{thm:Crow} the second-order terms cancel up to a remainder $O(n/d^3)$, as
+written, not exactly. None of these changes a statement of a theorem.
+\item \emph{Constants.} The constants and thresholds which the text leaves implicit are
+explicit in Lean; for example Theorem~\ref{thm:C} is proved for
+$n\ge16000$ and $n-k\ge100$ beyond the thresholds of Section~\ref{sec:spectral}. The switch
+part is proved for $n\ge10^{20}$, as in the text. Since the main theorem is an asymptotic
+statement, no threshold appears in it.
+\end{enumerate}
 \appendix
 \section{Exact enumerations used as sanity checks}\label{app:checks}
 
@@ -1540,6 +1622,256 @@ $7\le n\le11$ and $d\in\{2,\lfloor n/2\rfloor\}$, and $\ln\big(L(n,n)/(e^{5/6-n/
 at $n=11$.
 \end{enumerate}
 
+
+\section{Proof of Theorem~\ref{thm:lin}}\label{app:lin}
+
+We use the setting, the measures $\PP_J$, the switches and the identities of
+Section~\ref{sec:setting}: Lemmas~\ref{lem:X}, \ref{lem:sw}, \ref{lem:O}, \ref{lem:C} and
+\ref{lem:1}--\ref{lem:4}. Their statements and proofs do not use any assumption on $m$ beyond
+$1\le m\le n-1$, and they do not use Sections~\ref{sec:fixed}--\ref{sec:thmC}. In this appendix
+only, we write $h,h''$ for the two free symbols called $t,t'$ in Section~\ref{sec:setting},
+$u_K,v_K,q_J$ for $\su_K,\sv_K,\sq_J$, $f$ for the free column $c_0$ of Lemma~\ref{lem:C},
+$\varphi_v$ and $\psi$ for the path swaps $\jmath_v$ and $\iota$, and $1-a_J$ for $\bar a_J$.
+Some statements of Section~\ref{sec:setting} are repeated here together with the bounds which
+follow from Lemma~\ref{lem:X}; these bounds are good when $\lambda$ is bounded, which is the
+case of Theorem~\ref{thm:lin}, and they are what Sections~\ref{sec:fixed}--\ref{sec:spectral}
+replace when $\lambda$ grows.
+
+\subsection{A free against a matched partner}\label{A:sec:two}
+
+Under $\PP_K$, $K\le n-3$, fix free columns $c,c',c''$ and free symbols $s,h,h''$. For a
+column $v\notin\{c,c'\}$ let
+\[C(v)=\{v\text{ is an end of a path of }\Gamma^{\sym}_{h,h''}\text{ and this path contains }c\text{ or }c'\},\]
+$\sigma_K=\PP_K(E_h\cap C(c''))$, $\sigma^M_K=\PP_K(E_h\cap C(x))$ for $x$ matched ($K\ge1$),
+\[D_K(v)=\PP_K(E_h\cap U_{vh''})-\PP_K(E_h\cap U_{vh}),\qquad D_K=D_K(c''),\quad D^M_K=D_K(x).\]
+
+\begin{lemma}\label{A:lem:5}
+(i) $(\tau^M_J-\tau_J)(1-a_{J-1})=D_{J-1}$ for $1\le J\le n-2$.
+(ii) $|D_K(v)|\le\PP_K(E_h\cap C(v))$ for every $v\notin\{c,c'\}$; in particular
+$|D_K|\le\sigma_K$ for $0\le K\le n-3$.
+(iii) $\sigma_K\le4\tau_K/(n-K-2)$ for $0\le K\le n-3$.
+\end{lemma}
+\begin{proof}
+(i) The symbol version of Lemma~\ref{lem:C}(1) with $Z=E_y$, $g=h$:
+$\PP_J(E_h)-\PP_J(E_y)=[\PP_{J-1}(E_y\cap U_{xy})-\PP_{J-1}(E_y\cap U_{xh})]/(1-a_{J-1})$;
+under $\PP_{J-1}$ rename $(x,y,h)\to(c'',h,h'')$.
+(ii) Put $A=U_{vh''}\setminus U_{vh}$, $A'=U_{vh}\setminus U_{vh''}$, and on $A\cup A'$ let
+$\varphi_v$ be the swap of the path of $v$ in $\Gamma^{\sym}_{h,h''}$. As in
+Lemma~\ref{lem:C}(3), $D(v)=\PP(\varphi_vE_h\cap A')-\PP(E_h\cap A')$. If the path contains
+neither $c$ nor $c'$, the columns $c,c'$ are untouched and $1_{E_h}\circ\varphi_v=1_{E_h}$.
+(iii) Lemma~\ref{lem:X} for the $n-K-2$ free columns other than $c,c'$, with $Z=E_h$: at
+most $4$ columns are ends of the at most $2$ paths through $c$ and $c'$.
+\end{proof}
+
+\begin{lemma}\label{A:lem:6}
+(i) $(n-K-2)\sigma_K+K\sigma^M_K\le4\tau_K$ for $0\le K\le n-3$.
+(ii) $|\sigma_K-\sigma^M_K|\le4\lambda\,\sigma_{K-1}/(n-K-2)$ for $1\le K\le n-3$.
+\end{lemma}
+\begin{proof}
+(i) As in Lemma~\ref{A:lem:5}(iii), summing over all columns other than $c,c'$.
+(ii) Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=E_h\cap C(x)$, $f=c''$, so that
+$\pi Z=E_h\cap C(c'')$. The switch $\psi$ of the path $\Pi$ of $y$ in $\Gamma_{x,c''}$ changes
+only cells in the columns $x,c''$, so $E_h$ is unaffected, and it moves only symbols that are
+vertices of $\Pi$. If neither $h$ nor $h''$ is a vertex of $\Pi$, the positions of $h$ and
+$h''$ in all rows are unchanged, hence so are $\Gamma^{\sym}_{h,h''}$ and $C(x)$. So
+$B=\{\deg_{\Gamma_{x,c''}}y=1$ and the path of $y$ contains $h$ or $h''\}$ can be used; it is
+$\psi$-invariant. By Lemma~\ref{lem:X} under $\PP_{K-1}$ for the $n-K-2$ symbols free for
+$K-1$ other than $s,h,h''$ (the event $Z$ does not involve $y$; at most $4$ symbols are ends
+of the paths through $h$ and $h''$), $\PP_{K-1}(Z\cap B)\le4\sigma_{K-1}/(n-K-2)$, and
+$1/(1-a_{K-1})\le\lambda$.
+\end{proof}
+
+\subsection{First order}\label{A:sec:first}
+
+In this section $n\ge20$ and $1\le m\le n-1$ (for $m=0$ the ratio is $n!$), and we prove
+\begin{equation}\label{A:eq:row}
+\Big|\ln\frac{L(m+1,n)}{L(m,n)}-\ln\Big(n!\Big(\frac dn\Big)^n\Big)-\frac\rho2\Big|\le\frac{10\lambda^4e^{8\lambda}}n .
+\end{equation}
+
+\paragraph{Step 1: $\tau_J\le e^{4\lambda}/(n-1)$ for $0\le J\le n-2$.}
+By Lemma~\ref{lem:3}(i), $(n-1)\tau_J=q_J-J(\tau^M_J-\tau_J)$, and $q_J\le1$ because it is a
+probability. For $J\ge1$, by
+Lemma~\ref{A:lem:5} (with $K=J-1$) and Lemma~\ref{lem:2},
+$|\tau^M_J-\tau_J|\le\lambda\sigma_{J-1}\le4\lambda\tau_{J-1}/(n-J-1)$. So
+\[\tau_J\le\frac1{n-1}+\frac{4\lambda}{n-J-1}\,\tau_{J-1},\qquad\tau_0\le\frac1{n-1}.\]
+Unrolling, with $i=n-J-1\ge1$,
+\[\tau_J\le\frac1{n-1}\sum_{k\ge0}\prod_{l=0}^{k-1}\frac{4\lambda}{i+l}
+\le\frac1{n-1}\sum_{k\ge0}\frac{(4\lambda)^k}{k!}=\frac{e^{4\lambda}}{n-1}.\]
+This treats the last $O(\lambda)$ values of $J$, where $4\lambda/(n-J-1)>1$, together with
+the others.
+
+\paragraph{Step 2: $\sigma_K\le4e^{8\lambda}/((n-1)(n-2))$ for $0\le K\le n-3$.}
+By Lemma~\ref{A:lem:6}, $(n-2)\sigma_K\le4\tau_K+K|\sigma_K-\sigma^M_K|\le
+4\tau_K+4\lambda K\sigma_{K-1}/(n-K-2)$, so
+$\sigma_K\le\frac{4e^{4\lambda}}{(n-1)(n-2)}+\frac{4\lambda}{n-K-2}\sigma_{K-1}$; unroll as
+in Step~1.
+
+\paragraph{Step 3: the link probability.}
+For $1\le J\le n-2$ we have $|\tau^M_J-\tau_J|\le\lambda\sigma_{J-1}\le
+4\lambda e^{8\lambda}/((n-1)(n-2))$ and, by Lemma~\ref{lem:4} and $0\le u_{J-1}\le\tau_{J-1}$, the quantity
+$\theta_J:=P^M_J-P^F_J$ satisfies $0\le\theta_J\le\lambda e^{4\lambda}/(2(n-1))$; for $1\le J\le n-1$, by Lemma~\ref{lem:2},
+$0\le\delta_J:=\alpha-a_J\le\lambda e^{4\lambda}/(2(n-1))$. By Lemma~\ref{lem:3},
+$q_J=2a_Jd/(n-1)+2J\theta_J/(n-1)$, so
+\[\tau_J=\frac{2a_Jd}{(n-1)^2}+\frac{2J\theta_J}{(n-1)^2}-\frac{J(\tau^M_J-\tau_J)}{n-1},
+\qquad\Big|\tau_J-\frac{2\alpha(1-\alpha)}n\Big|\le\frac{8\lambda e^{8\lambda}}{(n-2)^2}
+\quad(0\le J\le n-2).\]
+
+\paragraph{Step 4: summation.}
+$1-a_{J-1}=\frac dn(1+\lambda\delta_{J-1})$, so by Lemma~\ref{lem:2}
+\begin{equation}\label{A:eq:delta}
+\lambda\delta_J=\frac Jn\cdot\frac{\lambda^2\tau_{J-1}}{2(1+\lambda\delta_{J-1})},
+\end{equation}
+and $\lambda^2\alpha(1-\alpha)/n=\rho/n$. Hence, for $1\le J\le n-1$,
+$|\lambda\delta_J-J\rho/n^2|\le(4\lambda^3+\lambda^4/4)e^{8\lambda}/(n-2)^2\le
+5\lambda^4e^{8\lambda}/(n-2)^2$; the two terms come from the error of $\tau_{J-1}$ and from
+the factor $1/(1+\lambda\delta_{J-1})$. Also
+$|\ln(1+\lambda\delta_J)-\lambda\delta_J|\le(\lambda\delta_J)^2/2\le
+\lambda^4e^{8\lambda}/(8(n-1)^2)$. So
+$|\ln(1-a_J)-\ln(d/n)-J\rho/n^2|\le6\lambda^4e^{8\lambda}/(n-2)^2$, and since
+$\sum_{J<n}J\rho/n^2=\rho/2-\rho/(2n)$,
+\[\Big|\sum_{J=0}^{n-1}\ln(1-a_J)-n\ln\frac dn-\frac\rho2\Big|\le
+\frac{6\lambda^4e^{8\lambda}n}{(n-2)^2}+\frac\lambda{2n}\le\frac{10\lambda^4e^{8\lambda}}n.\]
+With Lemma~\ref{lem:1} this is~\eqref{A:eq:row}. \qed
+
+\subsection{Second order}\label{A:sec:second}
+
+Let $\lambda\le\Lambda$, that is $d\ge n/\Lambda$; the constants in $O(\cdot)$ depend on
+$\Lambda$ only. From
+Section~\ref{A:sec:first}, uniformly in $J$ and $K$:
+$\tau_J=2\alpha(1-\alpha)/n+O(n^{-2})$, $a_J=\alpha-J\alpha/n^2+O(n^{-2})$,
+$\sigma_K=O(n^{-2})$. Three more quantities are needed. Under $\PP_K$, $K\le n-3$, with
+$c,c',c''$ free columns and $s,h,h''$ free symbols as before, let
+\[u_K=\PP_K(E_h\cap U_{c''s}),\qquad v_K=\PP_K(E_h\cap U_{ch''}),\]
+and $D_K$, $D^M_K$ as in Section~\ref{A:sec:two}.
+
+\begin{lemma}\label{A:lem:7}
+For $0\le K\le n-3$: $u_K=\dfrac{(m-1)\tau_K}{n-2}+\vartheta_K$ with
+$|\vartheta_K|\le\dfrac{\lambda\tau_{K-1}}{2(n-K-1)}$ and $\vartheta_0=0$.
+\end{lemma}
+\begin{proof}
+On $E_h$ the symbol $s$ lies in exactly one of $c,c'$, so
+$\sum_{v\notin\{c,c'\}}1_{U_{vs}}=m-1$ and $(n-K-2)u_K+Ku^M_K=(m-1)\tau_K$ with
+$u^M_K=\PP_K(E_h\cap U_{xs})$, $x$ matched. By Lemma~\ref{lem:C}(1),(2) with $J=K$,
+$Z=E_h\cap U_{xs}$, $Z_0=E_h$ (invariant, since $x,c''\notin\{c,c'\}$), $g=s$, $f=c''$:
+$u_K-u^M_K=-\frac12\PP_{K-1}(E_h\cap\{s\sim y\text{ in }\Gamma_{x,c''}\})/(1-a_{K-1})$. By
+Lemma~\ref{lem:X} under $\PP_{K-1}$ over the $n-K-1$ symbols free for $K-1$ other than $s,h$
+(and $\sum_y1[s\sim y]\le1$) this probability is at most $\tau_{K-1}/(n-K-1)$.
+\end{proof}
+
+\begin{lemma}\label{A:lem:8}
+For $0\le K\le n-3$: $v_K=\dfrac{(m-1)\tau_K}{n-2}+\vartheta'_K$ with
+$|\vartheta'_K|\le\dfrac{4\lambda\tau_{K-1}}{n-K-1}$.
+\end{lemma}
+\begin{proof}
+On $E_h$ the column $c$ contains exactly one of $s,h$, so
+$\sum_{g\notin\{s,h\}}1_{U_{cg}}=m-1$ and $(n-K-2)v_K+Kv^M_K=(m-1)\tau_K$ with
+$v^M_K=\PP_K(E_h\cap U_{cy})$, $y$ matched. Use the symbol version of
+Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=E_h\cap U_{cy}$, $g=h''$, so that
+$\pi'Z=E_h\cap U_{ch''}$. Switching the path of the column $x$ in $\Gamma^{\sym}_{y,h''}$
+leaves the columns $c,c'$, hence $Z$, untouched unless the path contains $c$ or $c'$. Take
+$B=\{x$ is an end of a path of $\Gamma^{\sym}_{y,h''}$ through $c$ or $c'\}$. By
+Lemma~\ref{lem:X} over the $n-K-1$ columns free for $K-1$ other than $c,c'$ (at most $4$
+ends), $\PP_{K-1}(Z\cap B)\le4\tau_{K-1}/(n-K-1)$.
+\end{proof}
+
+\begin{lemma}\label{A:lem:9}
+For $0\le K\le n-3$: (i) $(n-K-2)D_K+KD^M_K=\tau_K-2v_K$; (ii) for $K\ge1$,
+$|D_K-D^M_K|\le8\lambda\sigma_{K-1}/(n-K-2)$.
+\end{lemma}
+\begin{proof}
+(i) On $E_h$,
+$\sum_{v\notin\{c,c'\}}(1_{U_{vh''}}-1_{U_{vh}})=(m-\deg_{\Gamma_{c,c'}}h'')-(m-1)$, and
+$\PP_K(E_h\cap U_{ch''})=\PP_K(E_h\cap U_{c'h''})$ by the transposition $(c\,c')$ of columns,
+which preserves $E_h$.
+
+(ii) For $v\notin\{c,c'\}$, by the proof of Lemma~\ref{A:lem:5}(ii), with
+$A'_v=U_{vh}\setminus U_{vh''}$ and $\varphi_v$ the path switch,
+\[D_K(v)=\PP_K(Z^+(v))-\PP_K(Z^-(v)),\qquad
+\begin{aligned}Z^+(v)&=\{R\in A'_v:\varphi_vR\in E_h,\ R\notin E_h\},\\
+Z^-(v)&=\{R\in A'_v:R\in E_h,\ \varphi_vR\notin E_h\}.\end{aligned}\]
+Both events force the path of $v$ to contain $c$ or $c'$; $Z^-(v)\subset E_h\cap C(v)$ and
+$\varphi_v(Z^+(v))\subset E_h\cap C(v)$, so $\PP_K(Z^\pm(v))\le\PP_K(E_h\cap C(v))$.
+
+Apply Lemma~\ref{lem:C}(1),(3) with $J=K$, $Z=Z^\pm(x)$, $f=c''$; then
+$\pi Z^\pm(x)=Z^\pm(c'')$, because $\pi$ fixes $E_h$ and conjugates $\varphi_x$ into
+$\varphi_{c''}$. Let $\psi$ be the switch of the path $\Pi$ of $y$ in $\Gamma_{x,c''}$ and
+$B=\{\deg_{\Gamma_{x,c''}}y=1$ and $\Pi$ contains $h$ or $h''\}$, which is $\psi$-invariant.
+\emph{Claim:} if $h,h''\notin\Pi$ then $1_{Z^\pm(x)}(\psi R)=1_{Z^\pm(x)}(R)$. Indeed $\psi$
+changes only cells in the columns $x,c''$ in the rows of $\Pi$, and these cells carry symbols
+of $\Pi$, so not $h$ or $h''$. Hence (a) the positions of $h,h''$ are the same in $R$ and
+$\psi R$, so $A'_x$ and the graph $\Gamma^{\sym}_{h,h''}$ with its path of $x$ are the same;
+(b) the columns $c,c'$ are the same, so $1_{E_h}(\psi R)=1_{E_h}(R)$; (c) by (a), $\varphi_x$ exchanges $h$ and $h''$ in the same rows of $R$ and of $\psi R$,
+and by (b) these two rectangles agree in the columns $c,c'$; so $\varphi_x\psi R$ and
+$\varphi_xR$ agree in the columns $c,c'$, and
+$1_{E_h}(\varphi_x\psi R)=1_{E_h}(\varphi_xR)$.
+With (a) and (b) this proves the claim.
+
+By Lemma~\ref{lem:C}(3) and Lemma~\ref{lem:X} under $\PP_{K-1}$ (the $n-K-2$ symbols free for
+$K-1$ other than $s,h,h''$; at most $4$ ends; $Z^\pm(x)$ does not involve $y$),
+\[|\PP_K(Z^\pm(c''))-\PP_K(Z^\pm(x))|\le\lambda\cdot\frac{4\,\PP_{K-1}(Z^\pm(x))}{n-K-2}
+\le\frac{4\lambda\sigma_{K-1}}{n-K-2},\]
+since $x$ is free for $K-1$ and so $\PP_{K-1}(Z^\pm(x))\le\PP_{K-1}(E_h\cap C(x))=\sigma_{K-1}$.
+Add the two signs.
+\end{proof}
+
+\begin{remark}
+In step (c) no commutation of the two switches is needed: it suffices that $\psi$ leaves the
+two link columns and the positions of the two symbols $h,h''$ unchanged. This is how the step
+is formalized.
+\end{remark}
+
+\paragraph{Assembly.} Write $x=J/n$ and
+$\varepsilon_J=n^{-3}+n^{-2}/\max(1,n-J-1)$, so that
+$\sum_J\varepsilon_J=O(\ln n/n^2)$.
+\begin{itemize}
+\item By Lemmas~\ref{lem:4} and~\ref{A:lem:7}, for $1\le J\le n-2$:
+$\theta_J=u_{J-1}/(2(1-a_{J-1}))=\alpha^2/n+O(n^{-2})+O(1/(n(n-J)))$.
+\item By Lemma~\ref{lem:3}, for $0\le J\le n-2$:
+$q_J=\frac{2a_Jd}{n-1}+\frac{2J\theta_J}{n-1}
+=2\alpha(1-\alpha)\big(1+\frac1n\big)-\frac{2x\alpha(1-2\alpha)}n+O(n\varepsilon_J)$.
+\item By Lemmas~\ref{A:lem:8},~\ref{A:lem:9} and Step~2:
+$(n-2)D_K=\tau_K-2v_K+K(D_K-D^M_K)=\tau_K(1-2\alpha)+O(1/(n(n-K-1)))+O(n^{-2})$, so
+$D_K=2\alpha(1-\alpha)(1-2\alpha)/n^2+O(\varepsilon_{K+1})$, and by Lemma~\ref{A:lem:5}(i),
+for $1\le J\le n-2$,
+$\tau^M_J-\tau_J=D_{J-1}/(1-a_{J-1})=2\alpha(1-2\alpha)/n^2+O(\varepsilon_J)$.
+\item Hence, for $0\le J\le n-2$,
+\[\tau_J=\frac{q_J-J(\tau^M_J-\tau_J)}{n-1}
+=\frac{2\alpha(1-\alpha)}n\Big[1+\frac2n-\frac{2x(1-2\alpha)}{(1-\alpha)n}\Big]+O(\varepsilon_J).\]
+\item Lemma~\ref{lem:2} with
+$1-a_{J-1}=(1-\alpha)\big(1+\frac{x\alpha}{(1-\alpha)n}+O(n^{-2})\big)$ gives, for
+$1\le J\le n-1$,
+\[\delta_J=\alpha-a_J=\frac{x\alpha}n+\frac{x\alpha}{n^2}\Big[2-\frac{x(2-3\alpha)}{1-\alpha}\Big]
++O(\varepsilon_{J-1}).\]
+\item $\ln(1-a_J)=\ln(1-\alpha)+\lambda\delta_J-(\lambda\delta_J)^2/2+O(n^{-3})
+=\ln\frac dn+\frac{x\rho}n+\frac{x\rho}{n^2}\Big[2-\frac{x(2-3\alpha)}{1-\alpha}\Big]
+-\frac{x^2\rho^2}{2n^2}+O(\varepsilon_{J-1})$.
+\item Sum over $0\le J\le n-1$, with $\sum x=\frac n2-\frac12$ and $\sum x^2=\frac n3+O(1)$:
+\begin{align*}\sum_{J<n}\ln(1-a_J)&=n\ln\frac dn+\frac\rho2+\frac\rho n\Big[-\frac12+1-
+\frac{2-3\alpha}{3(1-\alpha)}-\frac\rho6\Big]+O\Big(\frac{\ln n}{n^2}\Big)\\
+&=n\ln\frac dn+\frac\rho2+\frac{c_2(\alpha)}n+O\Big(\frac{\ln n}{n^2}\Big),\end{align*}
+with $c_2(\alpha)=\frac{\rho(2\alpha-1)}{6(1-\alpha)}=\frac{\alpha(2\alpha-1)}{6(1-\alpha)^2}$.
+\end{itemize}
+On the other side, $d^{2n}\frac{(dn-n)!}{(dn)!}=\big(\frac dn\big)^n\prod_{i<n}\big(1-\frac i{dn}\big)^{-1}$,
+whose logarithm is $n\ln\frac dn+\frac{n-1}{2d}+\frac1{6(1-\alpha)^2n}+O(n^{-2})$; adding
+$-\frac12+\frac1{3n}$ gives
+$n\ln\frac dn+\frac\rho2+\big[-\frac1{2(1-\alpha)}+\frac1{6(1-\alpha)^2}+\frac13\big]\frac1n
+=n\ln\frac dn+\frac\rho2+\frac{c_2(\alpha)}n$. With Lemma~\ref{lem:1} this proves, for $n\ge20$, $1\le m<n$ and $n/(n-m)\le\Lambda$,
+\begin{equation}\label{A:eq:row2}
+\Big|\ln\frac{L(m+1,n)}{L(m,n)}-\ln F(n,m)+\frac12-\frac1{3n}\Big|\le C'_\Lambda\frac{\ln n}{n^2},
+\qquad F(n,m)=n!\,d^{2n}\frac{(dn-n)!}{(dn)!}.
+\end{equation}
+For $m=0$ the left side is $|\ln n!-\ln F(n,0)+\frac12-\frac1{3n}|=O(n^{-2})$ by the expansion of
+$F$ just given with $d=n$ and $\rho=0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lin}]
+Let $n/(n-k)\le\Lambda$. For every $m<k$ we have $n/(n-m)\le\Lambda$. Since
+$\Phi_0(k,n)=\prod_{m<k}F(n,m)$ and $L(0,n)=1=\Phi(0,n)$,
+\[\ln L(k,n)-\ln\Phi(k,n)=\sum_{m<k}\Big[\ln\frac{L(m+1,n)}{L(m,n)}-\ln F(n,m)+\frac12-\frac1{3n}\Big],\]
+and by~\eqref{A:eq:row2} the absolute value is at most $kC'_\Lambda\ln n/n^2\le C'_\Lambda\ln n/n$
+for $n\ge20$. For $3\le n<20$ there are finitely many pairs $(k,n)$ and both sides of the
+formula are positive, so the bound holds after enlarging the constant.
+\end{proof}
+
 \begin{thebibliography}{99}
 \bibitem{EP} T. F. Bloom, Erd\H{o}s Problem \#725, \url{https://www.erdosproblems.com/725}.
 \bibitem{Bregman} L. M. Br\`egman, \emph{Some properties of nonnegative matrices and their
@@ -1550,6 +1882,12 @@ permanents}, Adv. Math. 42 (1981), 299--305.
 Amer. J. Math. 68 (1946), 230--236.
 \bibitem{Falikman} D. I. Falikman, \emph{Proof of the van der Waerden conjecture regarding the
 permanent of a doubly stochastic matrix}, Math. Notes 29 (1981), 475--479.
+\bibitem{FC} Google DeepMind, \emph{Formal Conjectures},
+\url{https://github.com/google-deepmind/formal-conjectures}, file
+\texttt{FormalConjectures/ErdosProblems/725.lean}.
+\bibitem{GS} G. Goel, A. Sah, \emph{Majority dynamics on sparse random graphs}, arXiv:2609.14957
+(2026); Lean~4 development at
+\url{https://github.com/gopalkgoel/sparse-majority-dynamics-lean}.
 \bibitem{GM} C. D. Godsil, B. D. McKay, \emph{Asymptotic enumeration of Latin rectangles},
 J. Combin. Theory Ser. B 48 (1990), 19--44.
 \bibitem{GMW} C. Greenhill, B. D. McKay, X. Wang, \emph{Asymptotic enumeration of sparse $0$--$1$
@@ -1560,8 +1898,8 @@ Random Structures Algorithms 52 (2018), 181--196.
 Math. Soc. 133 (2005), 1273--1282.
 \bibitem{LW} A. Liebenau, N. Wormald, \emph{Asymptotic enumeration of digraphs and bipartite
 graphs by degree sequence}, arXiv:2006.15797v1 (2020); Random Structures Algorithms 62 (2023).
-\bibitem{repo} D. A. Mineev, \emph{latin-squares-asymptotics} (Lean~4 formalisation),
-\url{https://github.com/MrMineev/latin-squares-asymptotics}.
+\bibitem{repo} D. A. Mineev, \emph{erdos725} (Lean~4 formalisation of this paper),
+\url{https://github.com/MrMineev/erdos725}.
 \bibitem{OR} E. Ordentlich, R. M. Roth, \emph{Two-dimensional weight-constrained codes through
 enumeration bounds}, IEEE Trans. Inform. Theory 46 (2000), 1292--1301.
 \bibitem{Ryser} H. J. Ryser, \emph{Combinatorial properties of matrices of zeros and ones},

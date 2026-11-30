@@ -57,12 +57,12 @@ duality identities of the paper (Section 2).
 
 ## Paper
 
-`paper/erdos725.pdf` is a written proof of the target for all `k`. It was produced by AI, has not been
-verified by a human expert, and lists on its first page the points it is conditional on. The
-formalisation follows it and found three inaccuracies in Section 9 (ordered against unordered
-pairs, `β = 2λ − 4` is not exact, a second-order remainder `O(n/d³)`); the Lean proof handles
-them, the paper is not corrected yet.
+`paper/erdos725.pdf` (source `paper/erdos725.tex`) is the written proof. It is self-contained: it
+cites only published literature and this repository. Its Section 12 states the Lean theorem, lists
+which Lean file checks each section, and lists every point where the text and the Lean proof
+differ. The text was produced by AI and has not been verified by a human expert; where it differs
+from the Lean proof, the Lean proof is the authority.
 
 ## Build
 
-`lake exe cache get && lake build`
+`lake exe cache get && lake --wfail build`
