@@ -126,8 +126,8 @@ theorem switchBound_rec (hkn : k + 2 ≤ n) {Λ' : ℝ} (hΛ : SwitchBound n k �
     have h0 : (0 : ℝ) ≤ decompCount (k + 2) G := Nat.cast_nonneg _
     nlinarith
   · have hvu' : uMass k G a b x y < vMass k G a b x y := not_le.mp hvu
-    have hs' := hs.switch
-    have hG' := hG.switch hs
+    have hs' := hs.reverse
+    have hG' := hs.isRegular hG
     have hcore := rec_core hG' hs' hΛ hpos (by rw [uMass_switch hs, vMass_switch hs]; exact hvu'.le)
     have h3 := (cor_three_iii (k := k) hs' (by
       rw [uMass_switch hs, vMass_switch hs]; exact hvu'.le)).2

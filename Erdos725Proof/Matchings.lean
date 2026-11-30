@@ -330,44 +330,44 @@ theorem card_matchings_le {j : ℕ} {G : Graph n} (hG : IsRegular j G) :
   congr 1
   ring
 
-/-- The cells of a permutation. -/
-def cells (σ : Equiv.Perm (Fin n)) : Graph n := univ.image fun c ↦ (c, σ c)
+/-- The matchingCells of a permutation. -/
+def matchingCells (σ : Equiv.Perm (Fin n)) : Graph n := univ.image fun c ↦ (c, σ c)
 
-theorem mem_cells {σ : Equiv.Perm (Fin n)} {p : Fin n × Fin n} : p ∈ cells σ ↔ σ p.1 = p.2 := by
+theorem mem_matchingCells {σ : Equiv.Perm (Fin n)} {p : Fin n × Fin n} : p ∈ matchingCells σ ↔ σ p.1 = p.2 := by
   obtain ⟨a, s⟩ := p
-  simp only [cells, mem_image, mem_univ, true_and, Prod.mk.injEq]
+  simp only [matchingCells, mem_image, mem_univ, true_and, Prod.mk.injEq]
   constructor
   · rintro ⟨c, rfl, h⟩; exact h
   · intro h; exact ⟨a, rfl, h⟩
 
 theorem cells_subset {G : Graph n} {σ : Equiv.Perm (Fin n)} :
-    cells σ ⊆ G ↔ σ ∈ matchings G := by
+    matchingCells σ ⊆ G ↔ σ ∈ matchings G := by
   rw [mem_matchings]
   constructor
-  · intro h c; exact h (mem_cells.mpr rfl)
+  · intro h c; exact h (mem_matchingCells.mpr rfl)
   · rintro h ⟨a, s⟩ hp
-    obtain rfl : σ a = s := mem_cells.mp hp
+    obtain rfl : σ a = s := mem_matchingCells.mp hp
     exact h a
 
 /-- Removing a perfect matching from an `(h + 1)`-regular graph leaves an `h`-regular graph. -/
-theorem IsRegular.sdiff_cells {h : ℕ} {G : Graph n} (hG : IsRegular (h + 1) G)
-    {σ : Equiv.Perm (Fin n)} (hσ : σ ∈ matchings G) : IsRegular h (G \ cells σ) := by
+theorem IsRegular.sdiff_matchingCells {h : ℕ} {G : Graph n} (hG : IsRegular (h + 1) G)
+    {σ : Equiv.Perm (Fin n)} (hσ : σ ∈ matchings G) : IsRegular h (G \ matchingCells σ) := by
   classical
   have hm := mem_matchings.mp hσ
   constructor
   · intro c
-    have e : colCells (G \ cells σ) c = (colCells G c).erase (c, σ c) := by
+    have e : colCells (G \ matchingCells σ) c = (colCells G c).erase (c, σ c) := by
       ext ⟨a, s⟩
-      simp only [colCells, mem_filter, mem_sdiff, mem_cells, mem_erase, ne_eq, Prod.mk.injEq]
+      simp only [colCells, mem_filter, mem_sdiff, mem_matchingCells, mem_erase, ne_eq, Prod.mk.injEq]
       constructor
       · rintro ⟨⟨h1, h2⟩, rfl⟩; exact ⟨fun h ↦ h2 h.2.symm, h1, rfl⟩
       · rintro ⟨h1, h2, rfl⟩; exact ⟨⟨h2, fun h ↦ h1 ⟨rfl, h.symm⟩⟩, rfl⟩
     rw [e, card_erase_of_mem (by simpa [colCells] using hm c), hG.1]
     rfl
   · intro s
-    have e : symCells (G \ cells σ) s = (symCells G s).erase (σ.symm s, s) := by
+    have e : symCells (G \ matchingCells σ) s = (symCells G s).erase (σ.symm s, s) := by
       ext ⟨a, t⟩
-      simp only [symCells, mem_filter, mem_sdiff, mem_cells, mem_erase, ne_eq, Prod.mk.injEq]
+      simp only [symCells, mem_filter, mem_sdiff, mem_matchingCells, mem_erase, ne_eq, Prod.mk.injEq]
       constructor
       · rintro ⟨⟨h1, h2⟩, rfl⟩
         exact ⟨fun h ↦ h2 (by rw [h.1, Equiv.apply_symm_apply]), h1, rfl⟩
@@ -380,13 +380,13 @@ theorem IsRegular.sdiff_cells {h : ℕ} {G : Graph n} (hG : IsRegular (h + 1) G)
     rw [e, card_erase_of_mem hmem, hG.2]
     rfl
 
-theorem supp_cons {h : ℕ} (σ : Equiv.Perm (Fin n)) (R : PRect h n) :
-    supp (Fin.cons σ R : PRect (h + 1) n) = cells σ ∪ supp R := by
+theorem supp_cons_row {h : ℕ} (σ : Equiv.Perm (Fin n)) (R : PRect h n) :
+    supp (Fin.cons σ R : PRect (h + 1) n) = matchingCells σ ∪ supp R := by
   ext p
-  simp only [mem_supp, mem_union, mem_cells, Fin.exists_fin_succ, Fin.cons_zero, Fin.cons_succ]
+  simp only [mem_supp, mem_union, mem_matchingCells, Fin.exists_fin_succ, Fin.cons_zero, Fin.cons_succ]
 
-theorem isLatin_cons {h : ℕ} (σ : Equiv.Perm (Fin n)) (R : PRect h n) :
-    IsLatin (Fin.cons σ R : PRect (h + 1) n) ↔ IsLatin R ∧ Disjoint (cells σ) (supp R) := by
+theorem isLatin_cons_row {h : ℕ} (σ : Equiv.Perm (Fin n)) (R : PRect h n) :
+    IsLatin (Fin.cons σ R : PRect (h + 1) n) ↔ IsLatin R ∧ Disjoint (matchingCells σ) (supp R) := by
   rw [Finset.disjoint_left]
   constructor
   · intro hL
@@ -395,7 +395,7 @@ theorem isLatin_cons {h : ℕ} (σ : Equiv.Perm (Fin n)) (R : PRect h n) :
       exact Fin.succ_injective _ this
     · rintro p hp hp'
       obtain ⟨r, hr⟩ := mem_supp.mp hp'
-      have := @hL p.1 0 r.succ (by simp [mem_cells.mp hp, hr])
+      have := @hL p.1 0 r.succ (by simp [mem_matchingCells.mp hp, hr])
       exact Fin.succ_ne_zero r this.symm
   · rintro ⟨hR, hd⟩ c i j hij
     induction i using Fin.cases with
@@ -405,20 +405,20 @@ theorem isLatin_cons {h : ℕ} (σ : Equiv.Perm (Fin n)) (R : PRect h n) :
       | succ j =>
         exfalso
         simp only [Fin.cons_zero, Fin.cons_succ] at hij
-        exact hd ((mem_cells (p := (c, σ c))).mpr rfl) (mem_supp.mpr ⟨j, hij.symm⟩)
+        exact hd ((mem_matchingCells (p := (c, σ c))).mpr rfl) (mem_supp.mpr ⟨j, hij.symm⟩)
     | succ i =>
       induction j using Fin.cases with
       | zero =>
         exfalso
         simp only [Fin.cons_zero, Fin.cons_succ] at hij
-        exact hd ((mem_cells (p := (c, σ c))).mpr rfl) (mem_supp.mpr ⟨i, hij⟩)
+        exact hd ((mem_matchingCells (p := (c, σ c))).mpr rfl) (mem_supp.mpr ⟨i, hij⟩)
       | succ j => exact congrArg _ (hR c (by simpa using hij))
 
 /-- **Peeling off a perfect matching.** The decompositions of `G` into `h + 1` perfect matchings
 are the pairs of a perfect matching `σ` of `G` and a decomposition of `G ∖ σ` into `h` perfect
 matchings: `f(G) = ∑_σ f(G ∖ σ)`. -/
 theorem decompCount_succ (h : ℕ) (G : Graph n) :
-    decompCount (h + 1) G = ∑ σ ∈ matchings G, decompCount h (G \ cells σ) := by
+    decompCount (h + 1) G = ∑ σ ∈ matchings G, decompCount h (G \ matchingCells σ) := by
   classical
   unfold decompCount
   rw [← card_sigma]
@@ -427,9 +427,9 @@ theorem decompCount_succ (h : ℕ) (G : Graph n) :
   · rintro ⟨σ, R⟩ hx
     obtain ⟨hσ, hR⟩ := mem_sigma.mp hx
     obtain ⟨hL, hs⟩ := mem_decomps.mp hR
-    refine mem_decomps.mpr ⟨(isLatin_cons σ R).mpr ⟨hL, ?_⟩, ?_⟩
+    refine mem_decomps.mpr ⟨(isLatin_cons_row σ R).mpr ⟨hL, ?_⟩, ?_⟩
     · rw [hs]; exact disjoint_sdiff
-    · rw [supp_cons, hs]
+    · rw [supp_cons_row, hs]
       exact union_sdiff_of_subset (cells_subset.mpr hσ)
   · rintro ⟨σ, R⟩ _ ⟨τ, S⟩ _ hxy
     have h2 := Fin.cons_injective2 hxy
@@ -440,8 +440,8 @@ theorem decompCount_succ (h : ℕ) (G : Graph n) :
     obtain ⟨hL, hs⟩ := mem_decomps.mp hR
     have e : (Fin.cons (R 0) (Fin.tail R) : PRect (h + 1) n) = R := Fin.cons_self_tail R
     rw [← e] at hL hs
-    obtain ⟨hL', hd⟩ := (isLatin_cons _ _).mp hL
-    rw [supp_cons] at hs
+    obtain ⟨hL', hd⟩ := (isLatin_cons_row _ _).mp hL
+    rw [supp_cons_row] at hs
     refine ⟨⟨R 0, Fin.tail R⟩, mem_sigma.mpr ⟨cells_subset.mp ?_, mem_decomps.mpr ⟨hL', ?_⟩⟩, e⟩
     · rw [← hs]; exact subset_union_left
     · rw [← hs, union_sdiff_cancel_left hd]
@@ -482,7 +482,7 @@ theorem decompCount_ge : ∀ {h : ℕ} {G : Graph n}, IsRegular h G →
       _ = ∑ σ ∈ matchings G,
           ∏ i ∈ range h, ((n.factorial : ℝ) * (((i + 1 : ℕ) : ℝ) / n) ^ n) := by
         rw [sum_const, nsmul_eq_mul, mul_comm]
-      _ ≤ _ := sum_le_sum fun σ hσ ↦ ih (hG.sdiff_cells hσ)
+      _ ≤ _ := sum_le_sum fun σ hσ ↦ ih (hG.sdiff_matchingCells hσ)
 
 /-- **Upper bound for the number of decompositions** (paper, proof of the spectral gap lemma,
 step (1)). For an `h`-regular bipartite graph `G` on `n + n` vertices,
@@ -501,14 +501,14 @@ theorem decompCount_le : ∀ {h : ℕ} {G : Graph n}, IsRegular h G →
       prod_nonneg fun i _ ↦ by positivity
     calc _ ≤ ∑ σ ∈ matchings G,
           ∏ i ∈ range h, ((i + 1).factorial : ℝ) ^ ((n : ℝ) / ((i + 1 : ℕ) : ℝ)) :=
-        sum_le_sum fun σ hσ ↦ ih (hG.sdiff_cells hσ)
+        sum_le_sum fun σ hσ ↦ ih (hG.sdiff_matchingCells hσ)
       _ = (∏ i ∈ range h, ((i + 1).factorial : ℝ) ^ ((n : ℝ) / ((i + 1 : ℕ) : ℝ)))
           * (matchings G).card := by rw [sum_const, nsmul_eq_mul, mul_comm]
       _ ≤ _ := mul_le_mul_of_nonneg_left (card_matchings_le hG) hP
 
 /-- Every `h`-regular bipartite graph on `n + n` vertices, `h ≤ n`, has a decomposition into
 perfect matchings (König). -/
-theorem decompCount_pos {h : ℕ} {G : Graph n} (hG : IsRegular h G) : 0 < decompCount h G := by
+theorem decompCount_pos_of_isRegular {h : ℕ} {G : Graph n} (hG : IsRegular h G) : 0 < decompCount h G := by
   have h1 := decompCount_ge hG
   have h2 : (0 : ℝ) < ∏ i ∈ range h, ((n.factorial : ℝ) * (((i + 1 : ℕ) : ℝ) / n) ^ n) := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
