@@ -20,6 +20,7 @@ theorem Gs_mono {lam mu : ℝ} (h : 0 < lam) (hm : 0 ≤ mu) : Gs lam ≤ Gs (la
 theorem remK_nonneg {L : ℝ} (hL : 0 ≤ L) : 0 ≤ remK L := by
   unfold remK; positivity
 
+set_option linter.unusedVariables false in
 theorem bethe_pt {lam h ε0 K : ℝ} (hlam : 0 < lam) (hh : 0 ≤ h) (hε0 : 0 ≤ ε0)
     (hK : remK (lam + h) ≤ K) :
     (if dW lam h ≤ ε0 then h * Astar lam * (2 * Real.exp (-h) * (lam / (lam + h)) - 1) else 0)

@@ -31,6 +31,9 @@ The goal is a proof of `Erdos725Target.Statement` with no `sorry`, no hypothesis
 `450 λ⁶ e^{8λ} (1 + ln n)/(n − 1)`, `λ = n/(n − k)`. This gives the target for `k ≤ (1 − η) n`.
 See `docs/earlier-results.md` for the full list.
 
+`Erdos725Proof/Half.lean`: `Erdos725Proof.statement_of_le_half`, the target statement for every
+`k` with `2 k(n) ≤ n`.
+
 ## Paper
 
 `paper/erdos725.pdf` is a written proof of the target for all `k`. It was produced by AI, has not been

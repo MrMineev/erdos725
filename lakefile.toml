@@ -1,5 +1,5 @@
 name = "latin_asymptotics"
-defaultTargets = ["LatinAsymptotics", "MainResults", "Erdos725Target"]
+defaultTargets = ["LatinAsymptotics", "MainResults", "Erdos725Target", "Erdos725Proof"]
 
 [leanOptions]
 autoImplicit = false
@@ -18,3 +18,6 @@ name = "MainResults"
 
 [[lean_lib]]
 name = "Erdos725Target"
+
+[[lean_lib]]
+name = "Erdos725Proof"

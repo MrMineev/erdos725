@@ -19,7 +19,7 @@ theorem measurable_tsum_real {α : Type*} [MeasurableSpace α] {f : ℕ → α �
     (hf : ∀ k, Measurable (f k)) (hs : ∀ a, Summable fun k ↦ f k a) :
     Measurable fun a ↦ ∑' k, f k a :=
   measurable_of_tendsto_metrizable (f := fun n a ↦ ∑ k ∈ Finset.range n, f k a)
-    (fun n ↦ Finset.measurable_sum _ fun k _ ↦ hf k)
+    (fun _ ↦ Finset.measurable_sum _ fun k _ ↦ hf k)
     (tendsto_pi_nhds.2 fun a ↦ (hs a).hasSum.tendsto_sum_nat)
 
 theorem measurable_poW_abs (k : ℕ) : Measurable fun l : ℝ ↦ poW |l| k :=

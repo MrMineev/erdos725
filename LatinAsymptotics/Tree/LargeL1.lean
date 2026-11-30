@@ -12,6 +12,7 @@ namespace LatinAsymptotics
 /-- `φ(x) = 1 - e^{-x}(1 + x)`. -/
 noncomputable def phiB (x : ℝ) : ℝ := 1 - Real.exp (-x) * (1 + x)
 
+set_option linter.unusedVariables false in
 theorem phiB_diff {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     a * (b - a) * Real.exp (-b) ≤ phiB b - phiB a := by
   have e : Real.exp (-a) = Real.exp (-b) * Real.exp (b - a) := by

@@ -76,6 +76,7 @@ theorem WTendsto.iid [CompactSpace E] [SecondCountableTopology E] [PseudoMetriza
   intro f hf
   exact h4 (BoundedContinuousFunction.mkOfCompact ⟨f, hf⟩)
 
+omit [MeasurableSpace E] [BorelSpace E] in
 theorem exists_bound_of_continuous [CompactSpace E] {f : E → ℝ} (hf : Continuous f) :
     ∃ B : ℝ, ∀ x, |f x| ≤ B :=
   ⟨‖BoundedContinuousFunction.mkOfCompact ⟨f, hf⟩‖, fun x ↦
@@ -94,6 +95,7 @@ section parent
 variable [CompactSpace E] [SecondCountableTopology E] [PseudoMetrizableSpace E]
   [CompactSpace E'] [SecondCountableTopology E']
 
+omit [CompactSpace E] [PseudoMetrizableSpace E] in
 /-- The integral against the law of a U-parent as a series. -/
 theorem integral_parentU_series {lam : ℝ} (h : 0 ≤ lam) (κ : Measure E) [IsProbabilityMeasure κ]
     {g : ∀ k, (Fin k → E) → E'} (hg : ∀ k, Continuous (g k)) {f : E' → ℝ} (hf : Continuous f) :
@@ -107,6 +109,7 @@ theorem integral_parentU_series {lam : ℝ} (h : 0 ≤ lam) (κ : Measure E) [Is
   rw [integral_smul_measure, integral_map (hg k).measurable.aemeasurable
     hf.aestronglyMeasurable, poWe, ENNReal.toReal_ofReal (poW_nonneg h k), smul_eq_mul]
 
+omit [CompactSpace E] [PseudoMetrizableSpace E] in
 /-- The integral against the law of a D-parent as a series. -/
 theorem integral_parentD_series {lam : ℝ} (h : 0 ≤ lam) (κU κ : Measure E) [IsProbabilityMeasure κU]
     [IsProbabilityMeasure κ]
@@ -204,6 +207,7 @@ theorem wTendsto_nuU {lam : ℝ} (h : 0 < lam) : WTendsto (nuU lam) (nuULim lam)
 theorem wTendsto_nuD {lam : ℝ} (h : 0 < lam) : WTendsto (nuD lam) (nuDLim lam) :=
   fun _ hf ↦ tendsto_integral_nuD h hf
 
+omit [BorelSpace E] in
 theorem WTendsto.succ {κ : ℕ → Measure E} {μ : Measure E} (h : WTendsto κ μ) :
     WTendsto (fun j ↦ κ (j + 1)) μ :=
   fun f hf ↦ (h f hf).comp (tendsto_add_atTop_nat 1)
