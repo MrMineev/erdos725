@@ -11,7 +11,7 @@ The real-number estimates that turn `lem:tau`, `lem:79`(iii) and the Section 8 i
 row estimate `thm:Crow`, with explicit constants.
 -/
 
-open Finset
+open Finset LatinAsymptotics.Switching
 
 namespace Erdos725Proof.ThmC
 
@@ -235,5 +235,155 @@ theorem w_le_five {n m d t q : ℝ} (hn : 16000 ≤ n) (hm : n ≤ 2 * m) (hd : 
   linarith
 
 end real
+
+/-- The coefficient `β` of the `w`-recursion (paper: `λ(3α − 1) − 1`, replaced there by
+`2λ − 4`; see `beta_diff`). -/
+noncomputable def betaC (m n : ℕ) : ℝ :=
+  (-((n : ℝ) - m) + (n : ℝ) * ((m : ℝ) - 1) / ((n : ℝ) - 2)
+    - (n : ℝ) * ((n : ℝ) - 1) * (1 - 2 * ((m : ℝ) - 1) / ((n : ℝ) - 2)) / ((n : ℝ) - 2))
+    / ((n : ℝ) - m)
+
+section inst
+
+variable {m n : ℕ} (hn3 : 3 ≤ n)
+
+theorem wJ_eq (hm0 : 0 < m) (hm : m < n) (J : ℕ) :
+    wJ m n hn3 J = (n : ℝ) ^ 3 * tp m n hn3 J / ((m : ℝ) * ((n : ℝ) - m)) := by
+  have hmn : (m : ℝ) < n := by exact_mod_cast hm
+  have hd : (0 : ℝ) < (n : ℝ) - m := by linarith
+  have hm0' : (0 : ℝ) < m := by exact_mod_cast hm0
+  have hn0 : (0 : ℝ) < n := by linarith
+  unfold wJ taub
+  field_simp
+
+theorem tp_nonneg (J : ℕ) : 0 ≤ tp m n hn3 J := by unfold tp cardOm; positivity
+
+theorem abar_pos (hm : m < n) {J : ℕ} (hJ : J < n) : 0 < Setting.abar m n J := by
+  unfold Setting.abar
+  exact div_pos (Nat.cast_pos.mpr (card_Om_pos hm (J + 1) (by omega)))
+    (Nat.cast_pos.mpr (card_Om_pos hm J (by omega)))
+
+theorem abar_eq_r (hm : m < n) (J : ℕ) :
+    Setting.abar m n J = ((n : ℝ) - m) / n * rJ m n J := by
+  have hmn : (m : ℝ) < n := by exact_mod_cast hm
+  have hd : (0 : ℝ) < (n : ℝ) - m := by linarith
+  have hn0 : (0 : ℝ) < n := by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  unfold rJ
+  field_simp
+
+include hn3 in
+/-- `r_J ≥ 1`, i.e. `ā_J ≥ d/n`. -/
+theorem rJ_ge_one (hm : m < n) : ∀ J : ℕ, J < n → 1 ≤ rJ m n J := by
+  have hmn : (m : ℝ) < n := by exact_mod_cast hm
+  have hd : (0 : ℝ) < (n : ℝ) - m := by linarith
+  have hn0 : (0 : ℝ) < n := by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+  intro J hJ
+  cases J with
+  | zero => rw [rJ_zero hm]
+  | succ K =>
+    have h := abar_rec hn3 (J := K) hJ hm
+    have ha := abar_pos hm (J := K) (by omega)
+    have ht := tp_nonneg hn3 (m := m) K
+    have hge : ((n : ℝ) - m) / n ≤ Setting.abar m n (K + 1) := by
+      rw [h]
+      have : 0 ≤ ((K : ℝ) + 1) / n * tp m n hn3 K / Setting.abar m n K := by positivity
+      linarith
+    unfold rJ
+    calc 1 = (n : ℝ) / ((n : ℝ) - m) * (((n : ℝ) - m) / n) := by field_simp
+      _ ≤ (n : ℝ) / ((n : ℝ) - m) * Setting.abar m n (K + 1) := by gcongr
+
+/-- **`prop:omega` hypotheses from Section 8.** For `n ≥ 16000`, `n/2 ≤ m < n`,
+`d = n − m ≥ 100`, the a priori bound (`lem:apriori`) and `cor:four` at `(n, m)` give the
+hypotheses `RowData` with `β = betaC m n` and `E = 11300`. -/
+theorem rowData_of_bounds (hn : 16000 ≤ n) (hm2 : (n : ℝ) ≤ 2 * m) (hm : m < n)
+    (hd100 : 100 ≤ (n : ℝ) - m)
+    (hap : ∀ K : ℕ, K ≤ n - 2 →
+      tp m n hn3 K ≤ 2 * ((n : ℝ) - m) / ((n : ℝ) * ((n : ℝ) - 1)) + Real.exp (-(n : ℝ)))
+    (hfour : ∀ K : ℕ, 1 ≤ K → K ≤ n - 3 →
+      |up m n hn3 K - ((m : ℝ) - 1) * tp m n hn3 K / ((n : ℝ) - 2)| ≤
+        lam m n * tp m n hn3 (K - 1) / (2 * nStar n) + errE n ∧
+      |vp m n hn3 K - ((m : ℝ) - 1) * tp m n hn3 K / ((n : ℝ) - 2)| ≤
+        4 * lam m n * tp m n hn3 (K - 1) / nStar n + errE n ∧
+      |vq m n hn3 K - ((m : ℝ) - 1) * tp m n hn3 K / ((n : ℝ) - 2)| ≤
+        4 * lam m n * tp m n hn3 (K - 1) / nStar n + errE n ∧
+      ∀ x : Fin n, x.val < K →
+        |dp m n hn3 K - dpm m n hn3 K x| ≤
+          80 * lam m n * ((n : ℝ) - m) / ((n : ℝ) ^ 2 * nStar n ^ 2) + errE n) :
+    RowData n ((n : ℝ) - m) (betaC m n) 11300 (wJ m n hn3) (rJ m n) := by
+  have hn' : (16000 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hmn : (m : ℝ) < n := by exact_mod_cast hm
+  have hd0 : (0 : ℝ) < (n : ℝ) - m := by linarith
+  have hm0' : (0 : ℝ) < m := by linarith
+  have hm0 : 0 < m := by exact_mod_cast hm0'
+  have hn1 : (n : ℝ) - 1 ≠ 0 := by intro h; linarith
+  have hn2 : (n : ℝ) - 2 ≠ 0 := by intro h; linarith
+  have hq6 := pow6_exp_le hn'
+  have hrho : rho m n = (n : ℝ) / ((n : ℝ) - m) - 1 := by unfold rho; field_simp; ring
+  refine
+    { hn := by omega
+      hd := hd100
+      hdn := by linarith
+      hE := by norm_num
+      hβ := ?_
+      r0 := rJ_zero hm
+      rrec := fun J hJ ↦ by rw [rJ_rec hn3 (by omega) hm0 hm, hrho]
+      w0 := ?_
+      wnn := fun J _ ↦ by
+        rw [wJ_eq hn3 hm0 hm]
+        exact div_nonneg (mul_nonneg (by positivity) (tp_nonneg hn3 J))
+          (mul_nonneg hm0'.le hd0.le)
+      wle := fun J hJ ↦ by
+        unfold wJ taub
+        exact w_le_five hn' hm2 (by linarith) (Real.exp_pos _).le hq6 (hap J (by omega))
+      wrec := ?_ }
+  · have hb := beta_diff (n := (n : ℝ)) (d := (n : ℝ) - m) hd0.ne' hn2
+    rw [sub_sub_cancel] at hb
+    unfold betaC
+    rw [hb]
+    exact beta_close (by linarith) hd0 (by linarith)
+  · rw [wJ_eq hn3 hm0 hm, tp_zero hn3 hm]
+    field_simp
+  · intro J hJ
+    have hr := rJ_ge_one hn3 hm J (by omega)
+    have htau := tau_rec hn3 (J := J) (by omega) hm
+    obtain ⟨DM, hdp, hX⟩ : ∃ DM : ℝ,
+        ((n : ℝ) - J - 2) * dp m n hn3 J
+          = tp m n hn3 J - vp m n hn3 J - vq m n hn3 J - (J : ℝ) * DM ∧
+        |(n : ℝ) * (up m n hn3 J - ((m : ℝ) - 1) * tp m n hn3 J / ((n : ℝ) - 2))
+          - (n : ℝ) * ((n : ℝ) - 1) / ((n : ℝ) - 2) *
+            (-(vp m n hn3 J - ((m : ℝ) - 1) * tp m n hn3 J / ((n : ℝ) - 2))
+              - (vq m n hn3 J - ((m : ℝ) - 1) * tp m n hn3 J / ((n : ℝ) - 2))
+              + (J : ℝ) * (dp m n hn3 J - DM))| ≤ 2825 / n := by
+      rcases Nat.eq_zero_or_pos J with hJ0 | hJ0
+      · subst hJ0
+        refine ⟨0, ?_, ?_⟩
+        · have := dp_zero hn3 hm
+          push_cast
+          linarith
+        · rw [up_zero hn3 hm, vp_zero hn3 hm, vq_zero hn3 hm]
+          simp only [sub_self, Nat.cast_zero, zero_mul, neg_zero, add_zero, mul_zero]
+          rw [abs_zero]
+          positivity
+      · obtain ⟨h1, h2, h3, h4⟩ := hfour J hJ0 (by omega)
+        let x : Fin n := ⟨0, by omega⟩
+        refine ⟨dpm m n hn3 J x, dp_ident hn3 (by omega) hm (x := x) hJ0, ?_⟩
+        unfold lam nStar errE at h1 h2 h3 h4
+        have ht := hap (J - 1) (by omega)
+        exact bracket_bound hn' (by linarith) (Nat.cast_nonneg J)
+          (by have : J ≤ n := by omega
+              exact_mod_cast this)
+          (Real.exp_pos _).le hq6 (tp_nonneg hn3 _) ht h1 h2 h3 (h4 x hJ0)
+    have key := w_step (n := (n : ℝ)) (m := (m : ℝ)) (d := (n : ℝ) - m) (J := (J : ℝ))
+      (dpm := DM) hn0.ne' hn1 hn2 hm0'.ne' hd0.ne' (by linarith) (abar_eq_r hm J) htau hdp
+    have hJr : (J : ℝ) + 1 ≤ n := by
+      have : J + 1 ≤ n := by omega
+      exact_mod_cast this
+    convert err_bound (by linarith) hm2 hd0 (Nat.cast_nonneg J) hJr hr hX using 2
+    rw [wJ_eq hn3 hm0 hm, wJ_eq hn3 hm0 hm]
+    unfold betaC
+    exact key
+
+end inst
 
 end Erdos725Proof.ThmC
