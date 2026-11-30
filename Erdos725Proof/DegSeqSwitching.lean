@@ -15,7 +15,8 @@ The proof is the double count of the switches `(a, v), (b, w) → (a, w), (b, v)
 * `edgeCount_mul_le`: the counting form.
 * `edgeProb_le`: the bound on $P_{av}$.
 
-See `docs/regular-count-plan.md`.
+This file is not used by `erdos725_statement`: the count of dense regular graphs is taken from
+the Goel–Sah formalisation of Liebenau–Wormald (`RegDenseInput.lean`).
 -/
 
 open Finset

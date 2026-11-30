@@ -14,7 +14,8 @@ diameter at most `r` agree pointwise up to `e^{r δ + 2 ε₀}`.
 * `chain_ratio_le`: the ratio comparison along a path.
 * `ratio_comparison`: LW Lemma 2.1.
 
-See `docs/regular-count-plan.md`.
+This file is not used by `erdos725_statement`: the count of dense regular graphs is taken from
+the Goel–Sah formalisation of Liebenau–Wormald (`RegDenseInput.lean`).
 -/
 
 open Finset

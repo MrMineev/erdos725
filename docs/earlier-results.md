@@ -1,4 +1,7 @@
-# Lean formalization
+# Earlier results in this repository
+
+This file documents the Lean theorems proved before the main theorem. They are weaker than, and
+not needed to state, `Erdos725Proof.erdos725_statement`, which is described in the README.
 
 `L` is `Erdos725.L` from `google-deepmind/formal-conjectures`: `L k n` is the number of `k × n` Latin
 rectangles, and `L n n` the number of Latin squares. No new definition of a Latin square or rectangle
@@ -84,8 +87,8 @@ The two inequalities `rect_lower`, `rect_upper` use only the row-extension bound
 the asymptotic statements combine them with `mainStatement` and `log_L_two_sided`. The constants are not
 optimized. These theorems are in `Check.lean` and depend only on `propext`, `Classical.choice`,
 `Quot.sound`. They determine `ln L(k,n)` up to `o(n ln n)`; they do not give `L(k,n)` up to a factor
-`1 + o(1)`, which is what Erdős Problem 725 (`Erdos725.erdos_725`) asks for. The rectangle statements are
-not yet in the papers in `writeup/`.
+`1 + o(1)`, which is what Erdős Problem 725 (`Erdos725.erdos_725`) asks for. They are earlier, weaker results;
+the theorem that answers Problem 725 is `Erdos725Proof.erdos725_statement` (see the README).
 
 | File | Content |
 |---|---|
@@ -96,8 +99,8 @@ not yet in the papers in `writeup/`.
 | `Inter/Bound.lean` | `intercalate_log_bound` |
 
 Chain: `intercalate_log_bound`, `poissonLimit → MainStatement` (`mainStatement_of_poissonLimit`), with
-`poissonLimit : PoissonLimit` proved in `Tree/` (Section 10 of the paper, by a route through laws of
-likelihood ratios on `[0, ∞]` instead of random trees; see `PLAN.md`). The statement
+`poissonLimit : PoissonLimit` proved in `Tree/` (by a route through laws of
+likelihood ratios on `[0, ∞]` instead of random trees). The statement
 `IntercalateBound` (Kwan, Sah, Sawhney) remains in `Intercalates.lean` but the main theorem does not use it.
 
 **`log_L_two_sided` is proved with no hypothesis: for all `n ≥ 1`, `n²(ln n − 2) + (3/2) n ln n − n ≤ ln L(n,n) ≤ n²(ln n − 2) + 153 n ln n + 193 n`** (`Upper/Uncond.lean`; the intercalate bound is replaced by the trivial `I ≤ n³`; the constant is not optimized and the paper's `4.86` is not formalized).
@@ -152,9 +155,10 @@ No file contains `sorry`.
 `Transfer/*.lean`: the transfer from the leftover graph of a Latin square to the tree of words (pattern
 counts, coupling lemma, collisions). `Tree/*.lean`: binomial to Poisson, the likelihood-ratio laws, the
 Bethe inequality, the large-rate estimate, and `poissonLimit`. The table above does not list these files
-one by one; `PLAN.md` does.
+one by one.
 
-Section numbers refer to `writeup/latin_squares.pdf`; `PLAN.md` is a working log and uses the section
-numbers of earlier versions of the paper (there the transfer theorem and the `3/2` section were 10 and 11).
+Section numbers and paper names in this file refer to `writeup/latin_squares.pdf` and its companion
+notes in [MrMineev/latin-squares-asymptotics](https://github.com/MrMineev/latin-squares-asymptotics),
+where these results were first developed, not to `paper/erdos725.pdf`.
 
 Build: `lake exe cache get && lake build` (Lean `v4.33.1`; revisions pinned in `lake-manifest.json`).
