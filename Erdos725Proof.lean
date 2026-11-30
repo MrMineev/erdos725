@@ -6,6 +6,7 @@ import Erdos725Proof.LatalaSpectral
 import Erdos725Proof.Talagrand
 import Erdos725Proof.TalagrandDistance
 import Erdos725Proof.TalagrandMeasure
+import Erdos725Proof.SwitchPaths
 
 /-!
 # Towards Erdős Problem 725
